@@ -1,0 +1,51 @@
+{
+  "name": "shiprocket-create-order",
+  "version": "1.0.0",
+  "description": "Create a Shiprocket fulfillment shipment order",
+  "targetDomain": "apiv2.shiprocket.in",
+  "category": "ecommerce",
+  "author": "ashish7802",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "order_id": {
+        "type": "string",
+        "description": "Order reference ID"
+      },
+      "pincode": {
+        "type": "string",
+        "description": "Delivery pincode"
+      }
+    },
+    "required": [
+      "order_id",
+      "pincode"
+    ],
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "number"
+      },
+      "data": {
+        "type": "object"
+      }
+    },
+    "required": [
+      "status",
+      "data"
+    ]
+  },
+  "endpoints": [
+    {
+      "method": "POST",
+      "url": "https://apiv2.shiprocket.in/v1/external/orders/create/adhoc",
+      "path": "/v1/external/orders/create/adhoc"
+    }
+  ],
+  "authNamespace": "ghostskill.shiprocket-create-order",
+  "createdAt": "2026-11-27T05:17:11.391Z",
+  "updatedAt": "2026-11-27T05:17:11.391Z"
+}

@@ -2,20 +2,45 @@ import path from "node:path";
 import { compileTraceToSkill } from "../packages/compiler/src/index.js";
 import { buildTraceFromCapturedEvents } from "../packages/recorder/src/index.js";
 
-const seeds = [
+interface SeedSkill {
+  category: "payments" | "devtools" | "productivity" | "ecommerce" | "india-stack";
+  folder: string;
+  name: string;
+  description: string;
+  targetUrl: string;
+  method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
+  contentType?: string;
+  body?: unknown;
+  hints: Array<{ name: string; value: string | number | boolean; description: string }>;
+  requireHumanApprovalForWrites: boolean;
+}
+
+const seeds: SeedSkill[] = [
+  // --- Payments (6) ---
   {
     category: "payments",
     folder: "stripe-refund",
     name: "stripe-refund",
-    description: "Create a deterministic Stripe refund via /v1/refunds with HITL firewall protection",
+    description: "Create a deterministic Stripe refund via /v1/refunds (form-urlencoded) with HITL firewall",
     targetUrl: "https://api.stripe.com/v1/refunds",
     method: "POST",
+    contentType: "application/x-www-form-urlencoded",
     body: { charge: "ch_12345", amount: 500 },
     hints: [
       { name: "charge_id", value: "ch_12345", description: "Stripe Charge ID to refund" },
       { name: "amount", value: 500, description: "Refund amount in cents" },
     ],
     requireHumanApprovalForWrites: true,
+  },
+  {
+    category: "payments",
+    folder: "stripe-list-charges",
+    name: "stripe-list-charges",
+    description: "List recent Stripe charges deterministically at $0.00 LLM cost",
+    targetUrl: "https://api.stripe.com/v1/charges?limit=10",
+    method: "GET",
+    hints: [{ name: "limit", value: 10, description: "Max charges to return" }],
+    requireHumanApprovalForWrites: false,
   },
   {
     category: "payments",
@@ -32,6 +57,42 @@ const seeds = [
     requireHumanApprovalForWrites: true,
   },
   {
+    category: "payments",
+    folder: "razorpay-fetch-payment",
+    name: "razorpay-fetch-payment",
+    description: "Fetch Razorpay payment status by payment ID",
+    targetUrl: "https://api.razorpay.com/v1/payments/pay_29QQoUBi66xm2f",
+    method: "GET",
+    hints: [{ name: "payment_id", value: "pay_29QQoUBi66xm2f", description: "Razorpay payment ID" }],
+    requireHumanApprovalForWrites: false,
+  },
+  {
+    category: "payments",
+    folder: "paypal-create-order",
+    name: "paypal-create-order",
+    description: "Create a PayPal checkout order with HITL approval",
+    targetUrl: "https://api-m.paypal.com/v2/checkout/orders",
+    method: "POST",
+    body: { intent: "CAPTURE", purchase_units: [{ amount: { currency_code: "USD", value: "25.00" } }] },
+    hints: [{ name: "amount", value: "25.00", description: "Order amount in USD" }],
+    requireHumanApprovalForWrites: true,
+  },
+  {
+    category: "payments",
+    folder: "wise-get-rates",
+    name: "wise-get-rates",
+    description: "Fetch live Wise mid-market FX exchange rates",
+    targetUrl: "https://api.wise.com/v1/rates?source=USD&target=INR",
+    method: "GET",
+    hints: [
+      { name: "source", value: "USD", description: "Source currency code" },
+      { name: "target", value: "INR", description: "Target currency code" },
+    ],
+    requireHumanApprovalForWrites: false,
+  },
+
+  // --- DevTools (8) ---
+  {
     category: "devtools",
     folder: "github-create-issue",
     name: "github-create-issue",
@@ -46,29 +107,79 @@ const seeds = [
     requireHumanApprovalForWrites: false,
   },
   {
-    category: "india-stack",
-    folder: "gst-verify",
-    name: "gst-verify",
-    description: "Verify Indian GSTIN taxpayer registration details deterministically",
-    targetUrl: "https://services.gst.gov.in/services/api/search/taxpayer?gstin=27AABCU9603R1ZM",
+    category: "devtools",
+    folder: "github-list-prs",
+    name: "github-list-prs",
+    description: "List open pull requests for a GitHub repository",
+    targetUrl: "https://api.github.com/repos/ashish7802/ghostskill/pulls?state=open",
     method: "GET",
-    body: undefined,
-    hints: [
-      { name: "gstin", value: "27AABCU9603R1ZM", description: "15-character Indian GSTIN" },
-    ],
+    hints: [{ name: "state", value: "open", description: "PR state (open, closed, all)" }],
     requireHumanApprovalForWrites: false,
   },
   {
-    category: "ecommerce",
-    folder: "shopify-get-orders",
-    name: "shopify-get-orders",
-    description: "Fetch Shopify store orders deterministically without vision browser overhead",
-    targetUrl: "https://my-store.myshopify.com/admin/api/2025-01/orders.json?status=open",
+    category: "devtools",
+    folder: "vercel-list-deployments",
+    name: "vercel-list-deployments",
+    description: "List recent Vercel deployments for a project",
+    targetUrl: "https://api.vercel.com/v6/deployments?limit=10",
     method: "GET",
-    body: undefined,
-    hints: [{ name: "status", value: "open", description: "Order status filter (open, closed, any)" }],
+    hints: [{ name: "limit", value: 10, description: "Number of deployments" }],
     requireHumanApprovalForWrites: false,
   },
+  {
+    category: "devtools",
+    folder: "vercel-trigger-redeploy",
+    name: "vercel-trigger-redeploy",
+    description: "Trigger a Vercel deployment with HITL approval",
+    targetUrl: "https://api.vercel.com/v13/deployments",
+    method: "POST",
+    body: { name: "ghostskill-web", target: "production" },
+    hints: [{ name: "project_name", value: "ghostskill-web", description: "Vercel project name" }],
+    requireHumanApprovalForWrites: true,
+  },
+  {
+    category: "devtools",
+    folder: "supabase-run-sql",
+    name: "supabase-run-sql",
+    description: "Query Supabase REST table endpoint deterministically",
+    targetUrl: "https://demo.supabase.co/rest/v1/users?select=id,email",
+    method: "GET",
+    hints: [{ name: "select", value: "id,email", description: "Columns to select" }],
+    requireHumanApprovalForWrites: false,
+  },
+  {
+    category: "devtools",
+    folder: "cloudflare-purge-cache",
+    name: "cloudflare-purge-cache",
+    description: "Purge Cloudflare CDN cache for a zone",
+    targetUrl: "https://api.cloudflare.com/client/v4/zones/zone_123/purge_cache",
+    method: "POST",
+    body: { purge_everything: true },
+    hints: [{ name: "zone_id", value: "zone_123", description: "Cloudflare Zone ID" }],
+    requireHumanApprovalForWrites: true,
+  },
+  {
+    category: "devtools",
+    folder: "sentry-list-issues",
+    name: "sentry-list-issues",
+    description: "List unresolved Sentry error issues for a project",
+    targetUrl: "https://sentry.io/api/0/projects/org/app/issues/?query=is:unresolved",
+    method: "GET",
+    hints: [{ name: "query", value: "is:unresolved", description: "Sentry search query" }],
+    requireHumanApprovalForWrites: false,
+  },
+  {
+    category: "devtools",
+    folder: "posthog-list-events",
+    name: "posthog-list-events",
+    description: "Fetch recent PostHog product analytics events",
+    targetUrl: "https://app.posthog.com/api/projects/1/events/?limit=20",
+    method: "GET",
+    hints: [{ name: "limit", value: 20, description: "Max events to return" }],
+    requireHumanApprovalForWrites: false,
+  },
+
+  // --- Productivity (6) ---
   {
     category: "productivity",
     folder: "linear-create-issue",
@@ -86,10 +197,200 @@ const seeds = [
     ],
     requireHumanApprovalForWrites: false,
   },
+  {
+    category: "productivity",
+    folder: "notion-create-page",
+    name: "notion-create-page",
+    description: "Create a Notion database page deterministically",
+    targetUrl: "https://api.notion.com/v1/pages",
+    method: "POST",
+    body: { parent: { database_id: "db_123" }, properties: { Name: { title: [{ text: { content: "Meeting Notes" } }] } } },
+    hints: [
+      { name: "database_id", value: "db_123", description: "Notion database ID" },
+      { name: "title", value: "Meeting Notes", description: "Page title" },
+    ],
+    requireHumanApprovalForWrites: false,
+  },
+  {
+    category: "productivity",
+    folder: "slack-post-message",
+    name: "slack-post-message",
+    description: "Post a message to a Slack channel",
+    targetUrl: "https://slack.com/api/chat.postMessage",
+    method: "POST",
+    body: { channel: "#general", text: "Deploy succeeded!" },
+    hints: [
+      { name: "channel", value: "#general", description: "Slack channel name or ID" },
+      { name: "text", value: "Deploy succeeded!", description: "Message text" },
+    ],
+    requireHumanApprovalForWrites: false,
+  },
+  {
+    category: "productivity",
+    folder: "jira-create-ticket",
+    name: "jira-create-ticket",
+    description: "Create a Jira issue in a project",
+    targetUrl: "https://your-domain.atlassian.net/rest/api/3/issue",
+    method: "POST",
+    body: { fields: { project: { key: "ENG" }, summary: "API Latency Spike", issuetype: { name: "Task" } } },
+    hints: [
+      { name: "project_key", value: "ENG", description: "Jira project key" },
+      { name: "summary", value: "API Latency Spike", description: "Issue summary" },
+    ],
+    requireHumanApprovalForWrites: false,
+  },
+  {
+    category: "productivity",
+    folder: "airtable-list-records",
+    name: "airtable-list-records",
+    description: "List records from an Airtable base table",
+    targetUrl: "https://api.airtable.com/v0/app123/Leads?maxRecords=25",
+    method: "GET",
+    hints: [{ name: "maxRecords", value: 25, description: "Max records to fetch" }],
+    requireHumanApprovalForWrites: false,
+  },
+  {
+    category: "productivity",
+    folder: "hubspot-create-contact",
+    name: "hubspot-create-contact",
+    description: "Create a CRM contact in HubSpot",
+    targetUrl: "https://api.hubapi.com/crm/v3/objects/contacts",
+    method: "POST",
+    body: { properties: { email: "founder@example.com", firstname: "Ashish" } },
+    hints: [
+      { name: "email", value: "founder@example.com", description: "Contact email" },
+      { name: "firstname", value: "Ashish", description: "Contact first name" },
+    ],
+    requireHumanApprovalForWrites: false,
+  },
+
+  // --- Ecommerce (5) ---
+  {
+    category: "ecommerce",
+    folder: "shopify-get-orders",
+    name: "shopify-get-orders",
+    description: "Fetch Shopify store orders deterministically without vision browser overhead",
+    targetUrl: "https://my-store.myshopify.com/admin/api/2025-01/orders.json?status=open",
+    method: "GET",
+    hints: [{ name: "status", value: "open", description: "Order status filter (open, closed, any)" }],
+    requireHumanApprovalForWrites: false,
+  },
+  {
+    category: "ecommerce",
+    folder: "shopify-update-inventory",
+    name: "shopify-update-inventory",
+    description: "Adjust Shopify inventory level with HITL approval",
+    targetUrl: "https://my-store.myshopify.com/admin/api/2025-01/inventory_levels/set.json",
+    method: "POST",
+    body: { location_id: 101, inventory_item_id: 202, available: 50 },
+    hints: [{ name: "available", value: 50, description: "New inventory count" }],
+    requireHumanApprovalForWrites: true,
+  },
+  {
+    category: "ecommerce",
+    folder: "woocommerce-list-products",
+    name: "woocommerce-list-products",
+    description: "List WooCommerce catalog products deterministically",
+    targetUrl: "https://shop.example.com/wp-json/wc/v3/products?per_page=20",
+    method: "GET",
+    hints: [{ name: "per_page", value: 20, description: "Products per page" }],
+    requireHumanApprovalForWrites: false,
+  },
+  {
+    category: "ecommerce",
+    folder: "woocommerce-update-order",
+    name: "woocommerce-update-order",
+    description: "Update WooCommerce order fulfillment status",
+    targetUrl: "https://shop.example.com/wp-json/wc/v3/orders/456",
+    method: "PUT",
+    body: { status: "completed" },
+    hints: [{ name: "status", value: "completed", description: "Order status" }],
+    requireHumanApprovalForWrites: true,
+  },
+  {
+    category: "ecommerce",
+    folder: "shiprocket-create-order",
+    name: "shiprocket-create-order",
+    description: "Create a Shiprocket fulfillment shipment order",
+    targetUrl: "https://apiv2.shiprocket.in/v1/external/orders/create/adhoc",
+    method: "POST",
+    body: { order_id: "ORD-1001", billing_customer_name: "Ravi Kumar", billing_pincode: "110001" },
+    hints: [
+      { name: "order_id", value: "ORD-1001", description: "Order reference ID" },
+      { name: "pincode", value: "110001", description: "Delivery pincode" },
+    ],
+    requireHumanApprovalForWrites: true,
+  },
+
+  // --- India Stack (5) ---
+  {
+    category: "india-stack",
+    folder: "gst-verify",
+    name: "gst-verify",
+    description: "Verify Indian GSTIN taxpayer registration details deterministically",
+    targetUrl: "https://services.gst.gov.in/services/api/search/taxpayer?gstin=27AABCU9603R1ZM",
+    method: "GET",
+    hints: [{ name: "gstin", value: "27AABCU9603R1ZM", description: "15-character Indian GSTIN" }],
+    requireHumanApprovalForWrites: false,
+  },
+  {
+    category: "india-stack",
+    folder: "zerodha-kite-holdings",
+    name: "zerodha-kite-holdings",
+    description: "Fetch Zerodha Kite portfolio equity holdings",
+    targetUrl: "https://api.kite.trade/portfolio/holdings",
+    method: "GET",
+    hints: [],
+    requireHumanApprovalForWrites: false,
+  },
+  {
+    category: "india-stack",
+    folder: "zerodha-kite-quote",
+    name: "zerodha-kite-quote",
+    description: "Fetch live NSE/BSE market quote via Zerodha Kite",
+    targetUrl: "https://api.kite.trade/quote?i=NSE:INFY",
+    method: "GET",
+    hints: [{ name: "instrument", value: "NSE:INFY", description: "Exchange:Symbol instrument" }],
+    requireHumanApprovalForWrites: false,
+  },
+  {
+    category: "india-stack",
+    folder: "zoho-books-create-invoice",
+    name: "zoho-books-create-invoice",
+    description: "Create a GST-compliant invoice in Zoho Books",
+    targetUrl: "https://www.zohoapis.in/books/v3/invoices",
+    method: "POST",
+    body: { customer_id: "cust_101", invoice_number: "INV-2026-01" },
+    hints: [
+      { name: "customer_id", value: "cust_101", description: "Zoho customer ID" },
+      { name: "invoice_number", value: "INV-2026-01", description: "Invoice number" },
+    ],
+    requireHumanApprovalForWrites: true,
+  },
+  {
+    category: "india-stack",
+    folder: "upi-verify-vpa",
+    name: "upi-verify-vpa",
+    description: "Validate a UPI Virtual Payment Address (VPA) before payout",
+    targetUrl: "https://api.razorpay.com/v1/payments/validate/account",
+    method: "POST",
+    body: { entity: "vpa", value: "ashish@okicici" },
+    hints: [{ name: "vpa", value: "ashish@okicici", description: "UPI VPA address" }],
+    requireHumanApprovalForWrites: false,
+  },
 ];
 
 async function main() {
   for (const seed of seeds) {
+    const requestHeaders: Record<string, string> = {
+      Authorization: "Bearer sk_live_example",
+    };
+    if (seed.contentType) {
+      requestHeaders["Content-Type"] = seed.contentType;
+    } else if (seed.body !== undefined) {
+      requestHeaders["Content-Type"] = "application/json";
+    }
+
     const { trace } = buildTraceFromCapturedEvents({
       name: seed.name,
       targetUrl: seed.targetUrl,
@@ -101,10 +402,7 @@ async function main() {
           url: seed.targetUrl,
           method: seed.method,
           resourceType: "fetch",
-          requestHeaders: {
-            Authorization: "Bearer sk_live_example",
-            "Content-Type": "application/json",
-          },
+          requestHeaders,
           requestBody: seed.body,
           status: 200,
           responseBody: { ok: true },
@@ -123,6 +421,7 @@ async function main() {
     });
     console.log(`Seeded ${seed.category}/${seed.folder}`);
   }
+  console.log(`\nTotal seeded: ${seeds.length} skills.`);
 }
 
 main().catch((err) => {

@@ -147,6 +147,65 @@ describe("GhostSkill End-to-End Architecture", () => {
     metrics.close();
   });
 
+  it("serializes application/x-www-form-urlencoded bodies (Stripe API) and persists random master.key", async () => {
+    const tmp = await makeTempDir("ghostskill-form-");
+    const skillDir = path.join(tmp, "stripe-form");
+
+    const { trace } = buildTraceFromCapturedEvents({
+      name: "stripe-form",
+      targetUrl: "https://api.stripe.com/v1/refunds",
+      hints: [{ name: "charge_id", value: "ch_123", description: "Charge ID" }],
+      rawEvents: [
+        {
+          id: "1",
+          timestamp: new Date().toISOString(),
+          url: "https://api.stripe.com/v1/refunds",
+          method: "POST",
+          requestHeaders: {
+            Authorization: "Bearer sk_test",
+            "Content-Type": "application/x-www-form-urlencoded",
+          },
+          requestBody: { charge: "ch_123", amount: 500 },
+          status: 200,
+        },
+      ],
+    });
+
+    await compileTraceToSkill({ trace, outputDir: skillDir });
+    const vaultDir = path.join(tmp, "vault");
+    const keychain = new KeychainStore(vaultDir);
+    await keychain.setSecret("ghostskill.stripe-form", "authorization", "Bearer sk_real");
+
+    const masterKeyHex = await fs.readFile(path.join(vaultDir, "master.key"), "utf8");
+    expect(masterKeyHex).toHaveLength(64);
+
+    let sentBody = "";
+    await executeCompiledSteps({
+      skillDir,
+      keychain,
+      autoApprove: true,
+      input: { charge_id: "ch_xyz" },
+      steps: [
+        {
+          id: "1",
+          method: "POST",
+          url: "https://api.stripe.com/v1/refunds",
+          headers: {
+            Authorization: "{{keychain:ghostskill.stripe-form:authorization}}",
+            "Content-Type": "application/x-www-form-urlencoded",
+          },
+          body: { charge: "{{charge_id}}", amount: 500 },
+        },
+      ],
+      fetchImpl: async (_url, init) => {
+        sentBody = String(init?.body ?? "");
+        return new Response(JSON.stringify({ ok: true }), { status: 200 });
+      },
+    });
+
+    expect(sentBody).toBe("charge=ch_xyz&amount=500");
+  });
+
   it("enforces FirewallProxy rules and emits DriftError on 404", async () => {
     const tmp = await makeTempDir("ghostskill-fw-");
     const skillDir = path.join(tmp, "demo-skill");

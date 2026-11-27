@@ -1,0 +1,46 @@
+{
+  "name": "paypal-create-order",
+  "version": "1.0.0",
+  "description": "Create a PayPal checkout order with HITL approval",
+  "targetDomain": "api-m.paypal.com",
+  "category": "payments",
+  "author": "ashish7802",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "amount": {
+        "type": "string",
+        "description": "Order amount in USD"
+      }
+    },
+    "required": [
+      "amount"
+    ],
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "number"
+      },
+      "data": {
+        "type": "object"
+      }
+    },
+    "required": [
+      "status",
+      "data"
+    ]
+  },
+  "endpoints": [
+    {
+      "method": "POST",
+      "url": "https://api-m.paypal.com/v2/checkout/orders",
+      "path": "/v2/checkout/orders"
+    }
+  ],
+  "authNamespace": "ghostskill.paypal-create-order",
+  "createdAt": "2026-11-27T05:17:11.241Z",
+  "updatedAt": "2026-11-27T05:17:11.241Z"
+}

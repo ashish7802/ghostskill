@@ -1,0 +1,46 @@
+{
+  "name": "zerodha-kite-quote",
+  "version": "1.0.0",
+  "description": "Fetch live NSE/BSE market quote via Zerodha Kite",
+  "targetDomain": "api.kite.trade",
+  "category": "india-stack",
+  "author": "ashish7802",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "instrument": {
+        "type": "string",
+        "description": "Exchange:Symbol instrument"
+      }
+    },
+    "required": [
+      "instrument"
+    ],
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "number"
+      },
+      "data": {
+        "type": "object"
+      }
+    },
+    "required": [
+      "status",
+      "data"
+    ]
+  },
+  "endpoints": [
+    {
+      "method": "GET",
+      "url": "https://api.kite.trade/quote?i={{instrument}}",
+      "path": "/quote"
+    }
+  ],
+  "authNamespace": "ghostskill.zerodha-kite-quote",
+  "createdAt": "2026-11-27T05:17:11.412Z",
+  "updatedAt": "2026-11-27T05:17:11.412Z"
+}

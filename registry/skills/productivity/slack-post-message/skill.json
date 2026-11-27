@@ -1,0 +1,51 @@
+{
+  "name": "slack-post-message",
+  "version": "1.0.0",
+  "description": "Post a message to a Slack channel",
+  "targetDomain": "slack.com",
+  "category": "productivity",
+  "author": "ashish7802",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "channel": {
+        "type": "string",
+        "description": "Slack channel name or ID"
+      },
+      "text": {
+        "type": "string",
+        "description": "Message text"
+      }
+    },
+    "required": [
+      "channel",
+      "text"
+    ],
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "number"
+      },
+      "data": {
+        "type": "object"
+      }
+    },
+    "required": [
+      "status",
+      "data"
+    ]
+  },
+  "endpoints": [
+    {
+      "method": "POST",
+      "url": "https://slack.com/api/chat.postMessage",
+      "path": "/api/chat.postMessage"
+    }
+  ],
+  "authNamespace": "ghostskill.slack-post-message",
+  "createdAt": "2026-11-27T05:17:11.330Z",
+  "updatedAt": "2026-11-27T05:17:11.330Z"
+}

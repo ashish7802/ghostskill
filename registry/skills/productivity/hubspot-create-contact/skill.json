@@ -1,0 +1,51 @@
+{
+  "name": "hubspot-create-contact",
+  "version": "1.0.0",
+  "description": "Create a CRM contact in HubSpot",
+  "targetDomain": "api.hubapi.com",
+  "category": "productivity",
+  "author": "ashish7802",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "email": {
+        "type": "string",
+        "description": "Contact email"
+      },
+      "firstname": {
+        "type": "string",
+        "description": "Contact first name"
+      }
+    },
+    "required": [
+      "email",
+      "firstname"
+    ],
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "number"
+      },
+      "data": {
+        "type": "object"
+      }
+    },
+    "required": [
+      "status",
+      "data"
+    ]
+  },
+  "endpoints": [
+    {
+      "method": "POST",
+      "url": "https://api.hubapi.com/crm/v3/objects/contacts",
+      "path": "/crm/v3/objects/contacts"
+    }
+  ],
+  "authNamespace": "ghostskill.hubspot-create-contact",
+  "createdAt": "2026-11-27T05:17:11.354Z",
+  "updatedAt": "2026-11-27T05:17:11.354Z"
+}

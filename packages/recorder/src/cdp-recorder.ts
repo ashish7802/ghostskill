@@ -161,18 +161,39 @@ export async function recordSession(options: RecordSessionOptions): Promise<{
       if (name) return `${el.tagName.toLowerCase()}[name="${name}"]`;
       return el.tagName.toLowerCase();
     };
+    const emit = (ev: unknown) => {
+      const fn = (window as unknown as Record<string, unknown>).__ghostskillRecordDomEvent as
+        | ((payload: unknown) => void)
+        | undefined;
+      fn?.(ev);
+    };
     window.addEventListener("change", (e) => {
       const target = e.target as HTMLInputElement | null;
       if (!target || !("value" in target)) return;
-      const fn = (window as unknown as Record<string, unknown>).__ghostskillRecordDomEvent as
-        | ((ev: unknown) => void)
-        | undefined;
-      fn?.({
+      emit({
         action: "fill",
         selector: cssPath(target),
         ariaPath: target.getAttribute("aria-label") ?? undefined,
         name: target.name || target.id || undefined,
         value: target.value,
+      });
+    });
+    window.addEventListener("click", (e) => {
+      const target = e.target as HTMLElement | null;
+      if (!target) return;
+      emit({
+        action: "click",
+        selector: cssPath(target),
+        ariaPath: target.getAttribute("aria-label") ?? target.textContent?.trim().slice(0, 40) ?? undefined,
+      });
+    });
+    window.addEventListener("submit", (e) => {
+      const target = e.target as HTMLFormElement | null;
+      if (!target) return;
+      emit({
+        action: "submit",
+        selector: cssPath(target),
+        ariaPath: target.getAttribute("aria-label") ?? undefined,
       });
     });
   });
@@ -252,10 +273,40 @@ export async function recordSession(options: RecordSessionOptions): Promise<{
 
   await page.goto(options.url, { waitUntil: "domcontentloaded" });
 
-  const waitMs = options.durationMs ?? 15000;
-  await page.waitForTimeout(waitMs);
+  await new Promise<void>((resolve) => {
+    let settled = false;
+    const done = () => {
+      if (settled) return;
+      settled = true;
+      if (timer) clearTimeout(timer);
+      if (process.stdin.isTTY) {
+        process.stdin.off("data", onData);
+        process.stdin.pause();
+      }
+      resolve();
+    };
 
-  await browser.close();
+    const timer =
+      typeof options.durationMs === "number" && options.durationMs > 0
+        ? setTimeout(done, options.durationMs)
+        : null;
+
+    page.once("close", done);
+    browser.once("disconnected", done);
+
+    const onData = (chunk: Buffer) => {
+      if (chunk.toString().includes("\n") || chunk.toString().includes("\r")) {
+        done();
+      }
+    };
+
+    if (!timer && process.stdin.isTTY) {
+      process.stdin.resume();
+      process.stdin.on("data", onData);
+    }
+  });
+
+  await browser.close().catch(() => {});
 
   return buildTraceFromCapturedEvents({
     name: options.name,

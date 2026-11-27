@@ -1,0 +1,46 @@
+{
+  "name": "woocommerce-list-products",
+  "version": "1.0.0",
+  "description": "List WooCommerce catalog products deterministically",
+  "targetDomain": "shop.example.com",
+  "category": "ecommerce",
+  "author": "ashish7802",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "per_page": {
+        "type": "number",
+        "description": "Products per page"
+      }
+    },
+    "required": [
+      "per_page"
+    ],
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "number"
+      },
+      "data": {
+        "type": "object"
+      }
+    },
+    "required": [
+      "status",
+      "data"
+    ]
+  },
+  "endpoints": [
+    {
+      "method": "GET",
+      "url": "https://shop.example.com/wp-json/wc/v3/products?per_page={{per_page}}",
+      "path": "/wp-json/wc/v3/products"
+    }
+  ],
+  "authNamespace": "ghostskill.woocommerce-list-products",
+  "createdAt": "2026-11-27T05:17:11.376Z",
+  "updatedAt": "2026-11-27T05:17:11.376Z"
+}

@@ -1,0 +1,51 @@
+{
+  "name": "zoho-books-create-invoice",
+  "version": "1.0.0",
+  "description": "Create a GST-compliant invoice in Zoho Books",
+  "targetDomain": "www.zohoapis.in",
+  "category": "india-stack",
+  "author": "ashish7802",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "customer_id": {
+        "type": "string",
+        "description": "Zoho customer ID"
+      },
+      "invoice_number": {
+        "type": "string",
+        "description": "Invoice number"
+      }
+    },
+    "required": [
+      "customer_id",
+      "invoice_number"
+    ],
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "number"
+      },
+      "data": {
+        "type": "object"
+      }
+    },
+    "required": [
+      "status",
+      "data"
+    ]
+  },
+  "endpoints": [
+    {
+      "method": "POST",
+      "url": "https://www.zohoapis.in/books/v3/invoices",
+      "path": "/books/v3/invoices"
+    }
+  ],
+  "authNamespace": "ghostskill.zoho-books-create-invoice",
+  "createdAt": "2026-11-27T05:17:11.419Z",
+  "updatedAt": "2026-11-27T05:17:11.419Z"
+}

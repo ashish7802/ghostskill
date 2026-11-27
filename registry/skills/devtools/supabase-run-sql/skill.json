@@ -1,0 +1,46 @@
+{
+  "name": "supabase-run-sql",
+  "version": "1.0.0",
+  "description": "Query Supabase REST table endpoint deterministically",
+  "targetDomain": "demo.supabase.co",
+  "category": "devtools",
+  "author": "ashish7802",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "select": {
+        "type": "string",
+        "description": "Columns to select"
+      }
+    },
+    "required": [
+      "select"
+    ],
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "number"
+      },
+      "data": {
+        "type": "object"
+      }
+    },
+    "required": [
+      "status",
+      "data"
+    ]
+  },
+  "endpoints": [
+    {
+      "method": "GET",
+      "url": "https://demo.supabase.co/rest/v1/users?select={{select}}",
+      "path": "/rest/v1/users"
+    }
+  ],
+  "authNamespace": "ghostskill.supabase-run-sql",
+  "createdAt": "2026-11-27T05:17:11.290Z",
+  "updatedAt": "2026-11-27T05:17:11.290Z"
+}

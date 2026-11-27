@@ -9,18 +9,26 @@
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "tsc -p tsconfig.json --noEmit && node build.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\""
   },
   "dependencies": {
     "@clack/prompts": "^0.10.1",
+    "@modelcontextprotocol/sdk": "^1.11.0",
+    "commander": "^13.1.0",
+    "playwright": "^1.51.0",
+    "tsx": "^4.21.0",
+    "yaml": "^2.7.0",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
     "@ghostskill/compiler": "*",
     "@ghostskill/core": "*",
     "@ghostskill/healer": "*",
     "@ghostskill/installer": "*",
     "@ghostskill/recorder": "*",
     "@ghostskill/runtime": "*",
-    "commander": "^13.1.0"
+    "esbuild": "^0.25.0"
   }
 }

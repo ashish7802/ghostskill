@@ -10,7 +10,7 @@ const server = new McpServer({
 
 server.tool(
   "stripe-refund",
-  "Create a deterministic Stripe refund via /v1/refunds with HITL firewall protection",
+  "Create a deterministic Stripe refund via /v1/refunds (form-urlencoded) with HITL firewall",
   {
     input: z.record(z.unknown()).default({}),
   },

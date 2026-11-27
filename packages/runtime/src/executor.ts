@@ -130,22 +130,33 @@ export async function executeCompiledSteps(options: ExecuteCompiledStepsOptions)
         step.method.toUpperCase() !== "HEAD";
 
       const resolvedBody = hasBody ? await resolveTemplateValue(step.body, input, keychain) : undefined;
-      const hasContentType = Object.keys(resolvedHeaders).some(
-        (header) => header.toLowerCase() === "content-type",
-      );
-      if (hasBody && typeof resolvedBody === "object" && !hasContentType) {
+      const contentTypeHeader =
+        Object.entries(resolvedHeaders).find(([k]) => k.toLowerCase() === "content-type")?.[1] ?? "";
+      if (hasBody && typeof resolvedBody === "object" && !contentTypeHeader) {
         resolvedHeaders["Content-Type"] = "application/json";
+      }
+
+      let serializedBody: string | undefined;
+      if (resolvedBody !== undefined) {
+        if (typeof resolvedBody === "string") {
+          serializedBody = resolvedBody;
+        } else if (contentTypeHeader.toLowerCase().includes("application/x-www-form-urlencoded")) {
+          const params = new URLSearchParams();
+          for (const [k, v] of Object.entries(resolvedBody as Record<string, unknown>)) {
+            if (v !== undefined && v !== null) {
+              params.append(k, String(v));
+            }
+          }
+          serializedBody = params.toString();
+        } else {
+          serializedBody = JSON.stringify(resolvedBody);
+        }
       }
 
       const response = await fetchFn(resolvedUrl, {
         method: step.method,
         headers: resolvedHeaders,
-        body:
-          resolvedBody === undefined
-            ? undefined
-            : typeof resolvedBody === "string"
-              ? resolvedBody
-              : JSON.stringify(resolvedBody),
+        body: serializedBody,
       });
 
       lastStatus = response.status;

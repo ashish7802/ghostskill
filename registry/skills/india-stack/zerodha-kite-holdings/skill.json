@@ -1,0 +1,39 @@
+{
+  "name": "zerodha-kite-holdings",
+  "version": "1.0.0",
+  "description": "Fetch Zerodha Kite portfolio equity holdings",
+  "targetDomain": "api.kite.trade",
+  "category": "india-stack",
+  "author": "ashish7802",
+  "inputSchema": {
+    "type": "object",
+    "properties": {},
+    "required": [],
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "number"
+      },
+      "data": {
+        "type": "object"
+      }
+    },
+    "required": [
+      "status",
+      "data"
+    ]
+  },
+  "endpoints": [
+    {
+      "method": "GET",
+      "url": "https://api.kite.trade/portfolio/holdings",
+      "path": "/portfolio/holdings"
+    }
+  ],
+  "authNamespace": "ghostskill.zerodha-kite-holdings",
+  "createdAt": "2026-11-27T05:17:11.404Z",
+  "updatedAt": "2026-11-27T05:17:11.404Z"
+}

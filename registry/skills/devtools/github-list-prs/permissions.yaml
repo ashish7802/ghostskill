@@ -1,0 +1,20 @@
+version: "1.0"
+skill_name: github-list-prs
+target_domain: api.github.com
+allowed_endpoints:
+  - path: /repos/ashish7802/ghostskill/pulls
+    methods:
+      - GET
+    require_human_approval: false
+    rate_limit: 30/minute
+data_redaction:
+  strip_headers:
+    - Authorization
+    - Cookie
+  mask_payload_keys:
+    - card_number
+    - cvc
+    - ssn
+    - password
+local_storage:
+  keychain_namespace: ghostskill.github-list-prs

@@ -1,0 +1,51 @@
+{
+  "name": "wise-get-rates",
+  "version": "1.0.0",
+  "description": "Fetch live Wise mid-market FX exchange rates",
+  "targetDomain": "api.wise.com",
+  "category": "payments",
+  "author": "ashish7802",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "source": {
+        "type": "string",
+        "description": "Source currency code"
+      },
+      "target": {
+        "type": "string",
+        "description": "Target currency code"
+      }
+    },
+    "required": [
+      "source",
+      "target"
+    ],
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "number"
+      },
+      "data": {
+        "type": "object"
+      }
+    },
+    "required": [
+      "status",
+      "data"
+    ]
+  },
+  "endpoints": [
+    {
+      "method": "GET",
+      "url": "https://api.wise.com/v1/rates?source={{source}}&target={{target}}",
+      "path": "/v1/rates"
+    }
+  ],
+  "authNamespace": "ghostskill.wise-get-rates",
+  "createdAt": "2026-11-27T05:17:11.248Z",
+  "updatedAt": "2026-11-27T05:17:11.248Z"
+}

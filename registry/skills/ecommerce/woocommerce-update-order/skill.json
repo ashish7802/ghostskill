@@ -1,0 +1,46 @@
+{
+  "name": "woocommerce-update-order",
+  "version": "1.0.0",
+  "description": "Update WooCommerce order fulfillment status",
+  "targetDomain": "shop.example.com",
+  "category": "ecommerce",
+  "author": "ashish7802",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "description": "Order status"
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "number"
+      },
+      "data": {
+        "type": "object"
+      }
+    },
+    "required": [
+      "status",
+      "data"
+    ]
+  },
+  "endpoints": [
+    {
+      "method": "PUT",
+      "url": "https://shop.example.com/wp-json/wc/v3/orders/456",
+      "path": "/wp-json/wc/v3/orders/456"
+    }
+  ],
+  "authNamespace": "ghostskill.woocommerce-update-order",
+  "createdAt": "2026-11-27T05:17:11.383Z",
+  "updatedAt": "2026-11-27T05:17:11.383Z"
+}

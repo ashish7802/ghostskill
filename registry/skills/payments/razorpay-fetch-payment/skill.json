@@ -1,0 +1,46 @@
+{
+  "name": "razorpay-fetch-payment",
+  "version": "1.0.0",
+  "description": "Fetch Razorpay payment status by payment ID",
+  "targetDomain": "api.razorpay.com",
+  "category": "payments",
+  "author": "ashish7802",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "payment_id": {
+        "type": "string",
+        "description": "Razorpay payment ID"
+      }
+    },
+    "required": [
+      "payment_id"
+    ],
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "number"
+      },
+      "data": {
+        "type": "object"
+      }
+    },
+    "required": [
+      "status",
+      "data"
+    ]
+  },
+  "endpoints": [
+    {
+      "method": "GET",
+      "url": "https://api.razorpay.com/v1/payments/{{payment_id}}",
+      "path": "/v1/payments/param"
+    }
+  ],
+  "authNamespace": "ghostskill.razorpay-fetch-payment",
+  "createdAt": "2026-11-27T05:17:11.233Z",
+  "updatedAt": "2026-11-27T05:17:11.233Z"
+}

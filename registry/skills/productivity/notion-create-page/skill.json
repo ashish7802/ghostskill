@@ -1,0 +1,51 @@
+{
+  "name": "notion-create-page",
+  "version": "1.0.0",
+  "description": "Create a Notion database page deterministically",
+  "targetDomain": "api.notion.com",
+  "category": "productivity",
+  "author": "ashish7802",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "database_id": {
+        "type": "string",
+        "description": "Notion database ID"
+      },
+      "title": {
+        "type": "string",
+        "description": "Page title"
+      }
+    },
+    "required": [
+      "database_id",
+      "title"
+    ],
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "number"
+      },
+      "data": {
+        "type": "object"
+      }
+    },
+    "required": [
+      "status",
+      "data"
+    ]
+  },
+  "endpoints": [
+    {
+      "method": "POST",
+      "url": "https://api.notion.com/v1/pages",
+      "path": "/v1/pages"
+    }
+  ],
+  "authNamespace": "ghostskill.notion-create-page",
+  "createdAt": "2026-11-27T05:17:11.323Z",
+  "updatedAt": "2026-11-27T05:17:11.323Z"
+}

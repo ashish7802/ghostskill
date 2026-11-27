@@ -1,0 +1,46 @@
+{
+  "name": "vercel-trigger-redeploy",
+  "version": "1.0.0",
+  "description": "Trigger a Vercel deployment with HITL approval",
+  "targetDomain": "api.vercel.com",
+  "category": "devtools",
+  "author": "ashish7802",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "project_name": {
+        "type": "string",
+        "description": "Vercel project name"
+      }
+    },
+    "required": [
+      "project_name"
+    ],
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "number"
+      },
+      "data": {
+        "type": "object"
+      }
+    },
+    "required": [
+      "status",
+      "data"
+    ]
+  },
+  "endpoints": [
+    {
+      "method": "POST",
+      "url": "https://api.vercel.com/v13/deployments",
+      "path": "/v13/deployments"
+    }
+  ],
+  "authNamespace": "ghostskill.vercel-trigger-redeploy",
+  "createdAt": "2026-11-27T05:17:11.283Z",
+  "updatedAt": "2026-11-27T05:17:11.283Z"
+}

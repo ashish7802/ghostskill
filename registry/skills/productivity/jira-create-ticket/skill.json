@@ -1,0 +1,51 @@
+{
+  "name": "jira-create-ticket",
+  "version": "1.0.0",
+  "description": "Create a Jira issue in a project",
+  "targetDomain": "your-domain.atlassian.net",
+  "category": "productivity",
+  "author": "ashish7802",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "project_key": {
+        "type": "string",
+        "description": "Jira project key"
+      },
+      "summary": {
+        "type": "string",
+        "description": "Issue summary"
+      }
+    },
+    "required": [
+      "project_key",
+      "summary"
+    ],
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "number"
+      },
+      "data": {
+        "type": "object"
+      }
+    },
+    "required": [
+      "status",
+      "data"
+    ]
+  },
+  "endpoints": [
+    {
+      "method": "POST",
+      "url": "https://your-domain.atlassian.net/rest/api/3/issue",
+      "path": "/rest/api/3/issue"
+    }
+  ],
+  "authNamespace": "ghostskill.jira-create-ticket",
+  "createdAt": "2026-11-27T05:17:11.337Z",
+  "updatedAt": "2026-11-27T05:17:11.337Z"
+}

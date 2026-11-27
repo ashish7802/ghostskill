@@ -1,0 +1,46 @@
+{
+  "name": "posthog-list-events",
+  "version": "1.0.0",
+  "description": "Fetch recent PostHog product analytics events",
+  "targetDomain": "app.posthog.com",
+  "category": "devtools",
+  "author": "ashish7802",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "limit": {
+        "type": "number",
+        "description": "Max events to return"
+      }
+    },
+    "required": [
+      "limit"
+    ],
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "number"
+      },
+      "data": {
+        "type": "object"
+      }
+    },
+    "required": [
+      "status",
+      "data"
+    ]
+  },
+  "endpoints": [
+    {
+      "method": "GET",
+      "url": "https://app.posthog.com/api/projects/1/events/?limit={{limit}}",
+      "path": "/api/projects/1/events/"
+    }
+  ],
+  "authNamespace": "ghostskill.posthog-list-events",
+  "createdAt": "2026-11-27T05:17:11.311Z",
+  "updatedAt": "2026-11-27T05:17:11.311Z"
+}

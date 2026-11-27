@@ -1,17 +1,20 @@
 #!/usr/bin/env node
-import { spawn } from "node:child_process";
+import { execFile, spawn } from "node:child_process";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { pathToFileURL } from "node:url";
+import { promisify } from "node:util";
 import * as p from "@clack/prompts";
 import { Command } from "commander";
+import { tsImport } from "tsx/esm/api";
 import { compileTraceToSkill } from "@ghostskill/compiler";
-import { loadGhostSkillPackage, RecordedTraceSchema } from "@ghostskill/core";
+import { loadGhostSkillPackage, RecordedTraceSchema, type AllowedEndpoint } from "@ghostskill/core";
 import { healSkill } from "@ghostskill/healer";
 import { detectAgents, installSkill } from "@ghostskill/installer";
 import { recordSession } from "@ghostskill/recorder";
-import { DriftError, KeychainStore } from "@ghostskill/runtime";
+import { DriftError, KeychainStore, MetricsStore } from "@ghostskill/runtime";
+
+const execFileAsync = promisify(execFile);
 
 const program = new Command();
 
@@ -24,19 +27,23 @@ program
   .command("record <url>")
   .description("Record a web workflow using Playwright CDP and compile it into a .ghostskill package")
   .requiredOption("-n, --name <name>", "Skill name (e.g. create-invoice)")
-  .option("-d, --duration <ms>", "Recording window in milliseconds", "15000")
+  .option("-d, --duration <ms>", "Optional max recording window in ms (otherwise press Enter or close browser to stop)")
   .option("--headless", "Run browser in headless mode", false)
   .option("-o, --out <dir>", "Output directory")
-  .action(async (url: string, opts: { name: string; duration: string; headless: boolean; out?: string }) => {
+  .action(async (url: string, opts: { name: string; duration?: string; headless: boolean; out?: string }) => {
     p.intro(`GhostSkill Recorder — ${opts.name}`);
     const s = p.spinner();
-    s.start(`Capturing CDP network & DOM trace for ${url}`);
+    s.start(
+      opts.duration
+        ? `Capturing CDP trace for ${url} (${opts.duration}ms)...`
+        : `Recording ${url} — press Enter in terminal or close the browser when done...`,
+    );
 
     try {
       const { trace, extractedSecrets } = await recordSession({
         url,
         name: opts.name,
-        durationMs: Number(opts.duration),
+        durationMs: opts.duration ? Number(opts.duration) : undefined,
         headless: opts.headless,
       });
 
@@ -100,13 +107,33 @@ program
     }
 
     const pkg = await loadGhostSkillPackage(skillDir);
-    const mod = (await import(pathToFileURL(pkg.runnerPath).href)) as {
-      run: (input: Record<string, unknown>, options?: { autoApprove?: boolean }) => Promise<unknown>;
+    const mod = (await tsImport(pkg.runnerPath, import.meta.url)) as {
+      run: (
+        input: Record<string, unknown>,
+        options?: {
+          autoApprove?: boolean;
+          metrics?: MetricsStore;
+          onHumanApproval?: (endpoint: AllowedEndpoint, url: string, method: string) => Promise<boolean>;
+        },
+      ) => Promise<unknown>;
     };
     const input = JSON.parse(opts.input) as Record<string, unknown>;
+    const metrics = new MetricsStore();
 
     try {
-      const result = await mod.run(input, { autoApprove: opts.autoApprove });
+      const result = await mod.run(input, {
+        autoApprove: opts.autoApprove,
+        metrics,
+        onHumanApproval: async (_ep, url, method) => {
+          if (!process.stdin.isTTY) {
+            return false;
+          }
+          const confirmed = await p.confirm({
+            message: `Allow HITL request ${method} ${url}?`,
+          });
+          return confirmed === true;
+        },
+      });
       console.log(JSON.stringify(result, null, 2));
     } catch (err) {
       if (err instanceof DriftError) {
@@ -116,6 +143,8 @@ program
         p.log.error(err instanceof Error ? err.message : String(err));
       }
       process.exit(1);
+    } finally {
+      metrics.close();
     }
   });
 
@@ -148,9 +177,14 @@ program
   .command("verify <skillDir>")
   .description("Validate a .ghostskill package manifest, firewall rules, and verify.test.ts")
   .action(async (skillDir: string) => {
-    const pkg = await loadGhostSkillPackage(path.resolve(skillDir));
+    const absDir = path.resolve(skillDir);
+    const pkg = await loadGhostSkillPackage(absDir);
+    await execFileAsync(process.execPath, ["--import", "tsx", pkg.verifyTestPath], {
+      cwd: pkg.dir,
+      timeout: 15_000,
+    });
     p.log.success(
-      `Verified ${pkg.skillJson.name} v${pkg.skillJson.version} (${pkg.permissions.allowed_endpoints.length} firewall rules)`,
+      `Verified ${pkg.skillJson.name} v${pkg.skillJson.version} (${pkg.permissions.allowed_endpoints.length} firewall rules, verify.test.ts passed)`,
     );
   });
 

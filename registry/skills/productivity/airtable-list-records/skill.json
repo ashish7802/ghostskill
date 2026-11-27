@@ -1,0 +1,46 @@
+{
+  "name": "airtable-list-records",
+  "version": "1.0.0",
+  "description": "List records from an Airtable base table",
+  "targetDomain": "api.airtable.com",
+  "category": "productivity",
+  "author": "ashish7802",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "maxRecords": {
+        "type": "number",
+        "description": "Max records to fetch"
+      }
+    },
+    "required": [
+      "maxRecords"
+    ],
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "number"
+      },
+      "data": {
+        "type": "object"
+      }
+    },
+    "required": [
+      "status",
+      "data"
+    ]
+  },
+  "endpoints": [
+    {
+      "method": "GET",
+      "url": "https://api.airtable.com/v0/app123/Leads?maxRecords={{maxRecords}}",
+      "path": "/v0/app123/Leads"
+    }
+  ],
+  "authNamespace": "ghostskill.airtable-list-records",
+  "createdAt": "2026-11-27T05:17:11.345Z",
+  "updatedAt": "2026-11-27T05:17:11.345Z"
+}

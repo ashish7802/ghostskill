@@ -15,7 +15,7 @@ export async function POST(req: Request) {
   const permPath = path.join(repoRoot, "registry", "skills", ...body.slug.split("/"), "permissions.yaml");
   const resolved = path.resolve(permPath);
   const registryBase = path.resolve(repoRoot, "registry", "skills");
-  if (!resolved.startsWith(registryBase)) {
+  if (!resolved.startsWith(registryBase + path.sep)) {
     return NextResponse.json({ error: "Invalid skill path" }, { status: 400 });
   }
 

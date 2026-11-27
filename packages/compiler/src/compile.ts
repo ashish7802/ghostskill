@@ -127,7 +127,7 @@ function renderRunnerTs(trace: RecordedTrace): string {
 
   return `import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { executeCompiledSteps, type CompiledHttpStep } from "@ghostskill/runtime";
+import { executeCompiledSteps, type CompiledHttpStep, type ExecuteCompiledStepsOptions } from "@ghostskill/runtime";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -135,13 +135,13 @@ export const COMPILED_STEPS: CompiledHttpStep[] = ${stepsJson};
 
 export async function run(
   input: Record<string, unknown> = {},
-  options: { autoApprove?: boolean } = {},
+  options: Omit<ExecuteCompiledStepsOptions, "skillDir" | "steps" | "input"> = {},
 ) {
   return executeCompiledSteps({
     skillDir: __dirname,
     steps: COMPILED_STEPS,
     input,
-    autoApprove: options.autoApprove,
+    ...options,
   });
 }
 

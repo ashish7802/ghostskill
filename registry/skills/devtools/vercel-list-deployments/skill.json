@@ -1,0 +1,46 @@
+{
+  "name": "vercel-list-deployments",
+  "version": "1.0.0",
+  "description": "List recent Vercel deployments for a project",
+  "targetDomain": "api.vercel.com",
+  "category": "devtools",
+  "author": "ashish7802",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "limit": {
+        "type": "number",
+        "description": "Number of deployments"
+      }
+    },
+    "required": [
+      "limit"
+    ],
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "number"
+      },
+      "data": {
+        "type": "object"
+      }
+    },
+    "required": [
+      "status",
+      "data"
+    ]
+  },
+  "endpoints": [
+    {
+      "method": "GET",
+      "url": "https://api.vercel.com/v6/deployments?limit={{limit}}",
+      "path": "/v6/deployments"
+    }
+  ],
+  "authNamespace": "ghostskill.vercel-list-deployments",
+  "createdAt": "2026-11-27T05:17:11.271Z",
+  "updatedAt": "2026-11-27T05:17:11.271Z"
+}

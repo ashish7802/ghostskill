@@ -1,0 +1,46 @@
+{
+  "name": "github-list-prs",
+  "version": "1.0.0",
+  "description": "List open pull requests for a GitHub repository",
+  "targetDomain": "api.github.com",
+  "category": "devtools",
+  "author": "ashish7802",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "state": {
+        "type": "string",
+        "description": "PR state (open, closed, all)"
+      }
+    },
+    "required": [
+      "state"
+    ],
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "number"
+      },
+      "data": {
+        "type": "object"
+      }
+    },
+    "required": [
+      "status",
+      "data"
+    ]
+  },
+  "endpoints": [
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/ashish7802/ghostskill/pulls?state={{state}}",
+      "path": "/repos/ashish7802/ghostskill/pulls"
+    }
+  ],
+  "authNamespace": "ghostskill.github-list-prs",
+  "createdAt": "2026-11-27T05:17:11.262Z",
+  "updatedAt": "2026-11-27T05:17:11.262Z"
+}

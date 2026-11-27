@@ -1,0 +1,46 @@
+{
+  "name": "shopify-update-inventory",
+  "version": "1.0.0",
+  "description": "Adjust Shopify inventory level with HITL approval",
+  "targetDomain": "my-store.myshopify.com",
+  "category": "ecommerce",
+  "author": "ashish7802",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "available": {
+        "type": "number",
+        "description": "New inventory count"
+      }
+    },
+    "required": [
+      "available"
+    ],
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "number"
+      },
+      "data": {
+        "type": "object"
+      }
+    },
+    "required": [
+      "status",
+      "data"
+    ]
+  },
+  "endpoints": [
+    {
+      "method": "POST",
+      "url": "https://my-store.myshopify.com/admin/api/2025-01/inventory_levels/set.json",
+      "path": "/admin/api/2025-01/inventory_levels/set.json"
+    }
+  ],
+  "authNamespace": "ghostskill.shopify-update-inventory",
+  "createdAt": "2026-11-27T05:17:11.367Z",
+  "updatedAt": "2026-11-27T05:17:11.367Z"
+}

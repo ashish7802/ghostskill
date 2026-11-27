@@ -24,6 +24,12 @@
 
 ## ⚡ Why GhostSkill?
 
+<div align="center">
+  <img src="assets/ghostskill-comparison.jpg" alt="Vision Agent 45.2s / $1.40 vs GhostSkill 0.3s / $0.00" width="100%" />
+</div>
+
+<br />
+
 Autonomous coding and desktop agents run thousands of tasks every day, yet **90% of real-world websites, internal dashboards, and SaaS tools** either lack APIs or hide behind clunky web UIs.
 
 Traditional vision-driven browser agents (Playwright MCP, screenshot loops) re-read the DOM and burn vision tokens on **every single run**. **GhostSkill records once via Chrome DevTools Protocol (CDP), compiles the underlying XHR/Fetch/GraphQL calls into deterministic TypeScript + an MCP server, and runs forever at `$0.00` LLM cost.**
@@ -146,7 +152,7 @@ Launch the local-first Next.js 15 dashboard with `npx ghostskill studio` (or `np
 
 ## 🌍 Community Skill Registry
 
-Starter verified skills live under [`registry/skills/`](registry/skills):
+30 verified flagship skills live under [`registry/skills/`](registry/skills) across 5 categories (`payments`, `devtools`, `productivity`, `ecommerce`, `india-stack`):
 
 | Category | Skill | Target Domain |
 | :--- | :--- | :--- |

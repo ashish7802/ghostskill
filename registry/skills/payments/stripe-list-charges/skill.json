@@ -1,0 +1,46 @@
+{
+  "name": "stripe-list-charges",
+  "version": "1.0.0",
+  "description": "List recent Stripe charges deterministically at $0.00 LLM cost",
+  "targetDomain": "api.stripe.com",
+  "category": "payments",
+  "author": "ashish7802",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "limit": {
+        "type": "number",
+        "description": "Max charges to return"
+      }
+    },
+    "required": [
+      "limit"
+    ],
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "number"
+      },
+      "data": {
+        "type": "object"
+      }
+    },
+    "required": [
+      "status",
+      "data"
+    ]
+  },
+  "endpoints": [
+    {
+      "method": "GET",
+      "url": "https://api.stripe.com/v1/charges?limit={{limit}}",
+      "path": "/v1/charges"
+    }
+  ],
+  "authNamespace": "ghostskill.stripe-list-charges",
+  "createdAt": "2026-11-27T05:17:11.214Z",
+  "updatedAt": "2026-11-27T05:17:11.214Z"
+}

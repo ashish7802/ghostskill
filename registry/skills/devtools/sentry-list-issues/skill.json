@@ -1,0 +1,37 @@
+{
+  "name": "sentry-list-issues",
+  "version": "1.0.0",
+  "description": "List unresolved Sentry error issues for a project",
+  "targetDomain": "sentry.io",
+  "category": "devtools",
+  "author": "ashish7802",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "description": "Sentry search query"
+      }
+    },
+    "required": [
+      "query"
+    ],
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "number"
+      },
+      "data": {}
+    },
+    "required": [
+      "status"
+    ]
+  },
+  "endpoints": [],
+  "authNamespace": "ghostskill.sentry-list-issues",
+  "createdAt": "2026-11-27T05:17:11.303Z",
+  "updatedAt": "2026-11-27T05:17:11.303Z"
+}

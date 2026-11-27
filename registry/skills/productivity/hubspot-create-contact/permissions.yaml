@@ -1,0 +1,20 @@
+version: "1.0"
+skill_name: hubspot-create-contact
+target_domain: api.hubapi.com
+allowed_endpoints:
+  - path: /crm/v3/objects/contacts
+    methods:
+      - POST
+    require_human_approval: false
+    rate_limit: 30/minute
+data_redaction:
+  strip_headers:
+    - Authorization
+    - Cookie
+  mask_payload_keys:
+    - card_number
+    - cvc
+    - ssn
+    - password
+local_storage:
+  keychain_namespace: ghostskill.hubspot-create-contact

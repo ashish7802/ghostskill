@@ -1,0 +1,46 @@
+{
+  "name": "upi-verify-vpa",
+  "version": "1.0.0",
+  "description": "Validate a UPI Virtual Payment Address (VPA) before payout",
+  "targetDomain": "api.razorpay.com",
+  "category": "india-stack",
+  "author": "ashish7802",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "vpa": {
+        "type": "string",
+        "description": "UPI VPA address"
+      }
+    },
+    "required": [
+      "vpa"
+    ],
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "number"
+      },
+      "data": {
+        "type": "object"
+      }
+    },
+    "required": [
+      "status",
+      "data"
+    ]
+  },
+  "endpoints": [
+    {
+      "method": "POST",
+      "url": "https://api.razorpay.com/v1/payments/validate/account",
+      "path": "/v1/payments/validate/account"
+    }
+  ],
+  "authNamespace": "ghostskill.upi-verify-vpa",
+  "createdAt": "2026-11-27T05:17:11.427Z",
+  "updatedAt": "2026-11-27T05:17:11.427Z"
+}

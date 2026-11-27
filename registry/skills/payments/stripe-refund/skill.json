@@ -1,7 +1,7 @@
 {
   "name": "stripe-refund",
   "version": "1.0.0",
-  "description": "Create a deterministic Stripe refund via /v1/refunds with HITL firewall protection",
+  "description": "Create a deterministic Stripe refund via /v1/refunds (form-urlencoded) with HITL firewall",
   "targetDomain": "api.stripe.com",
   "category": "payments",
   "author": "ashish7802",
@@ -46,6 +46,6 @@
     }
   ],
   "authNamespace": "ghostskill.stripe-refund",
-  "createdAt": "2026-11-27T04:44:32.838Z",
-  "updatedAt": "2026-11-27T04:44:32.838Z"
+  "createdAt": "2026-11-27T05:17:11.201Z",
+  "updatedAt": "2026-11-27T05:17:11.201Z"
 }

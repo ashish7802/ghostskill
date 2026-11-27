@@ -1,7 +1,7 @@
 ---
 name: stripe-refund
 version: 1.0.0
-description: Create a deterministic Stripe refund via /v1/refunds with HITL firewall protection
+description: Create a deterministic Stripe refund via /v1/refunds (form-urlencoded) with HITL firewall
 target_domain: api.stripe.com
 ---
 

@@ -1,0 +1,46 @@
+{
+  "name": "cloudflare-purge-cache",
+  "version": "1.0.0",
+  "description": "Purge Cloudflare CDN cache for a zone",
+  "targetDomain": "api.cloudflare.com",
+  "category": "devtools",
+  "author": "ashish7802",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "zone_id": {
+        "type": "string",
+        "description": "Cloudflare Zone ID"
+      }
+    },
+    "required": [
+      "zone_id"
+    ],
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "number"
+      },
+      "data": {
+        "type": "object"
+      }
+    },
+    "required": [
+      "status",
+      "data"
+    ]
+  },
+  "endpoints": [
+    {
+      "method": "POST",
+      "url": "https://api.cloudflare.com/client/v4/zones/{{zone_id}}/purge_cache",
+      "path": "/client/v4/zones/param/purge_cache"
+    }
+  ],
+  "authNamespace": "ghostskill.cloudflare-purge-cache",
+  "createdAt": "2026-11-27T05:17:11.297Z",
+  "updatedAt": "2026-11-27T05:17:11.297Z"
+}

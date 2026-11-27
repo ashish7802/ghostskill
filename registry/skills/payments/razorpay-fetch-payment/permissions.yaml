@@ -1,0 +1,20 @@
+version: "1.0"
+skill_name: razorpay-fetch-payment
+target_domain: api.razorpay.com
+allowed_endpoints:
+  - path: /v1/payments/param
+    methods:
+      - GET
+    require_human_approval: false
+    rate_limit: 30/minute
+data_redaction:
+  strip_headers:
+    - Authorization
+    - Cookie
+  mask_payload_keys:
+    - card_number
+    - cvc
+    - ssn
+    - password
+local_storage:
+  keychain_namespace: ghostskill.razorpay-fetch-payment
