@@ -1,4 +1,5 @@
 import { execFile } from "node:child_process";
+import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { promisify } from "node:util";
@@ -7,6 +8,13 @@ import {
   loadGhostSkillPackage,
   type DriftEvent,
 } from "@ghostskill/core";
+import {
+  DriftError,
+  executeCompiledSteps,
+  FirewallProxy,
+  type CompiledHttpStep,
+  type ExecuteCompiledStepsOptions,
+} from "@ghostskill/runtime";
 import { createRepairProviderFromEnv, type RepairProvider } from "./providers.js";
 
 const execFileAsync = promisify(execFile);
@@ -135,4 +143,119 @@ export async function healSkill(options: HealSkillOptions): Promise<HealSkillRes
     newVersion: nextVersion,
     provider: provider.name,
   };
+}
+
+const WRITE_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
+
+export class BlockedReplayError extends Error {
+  public readonly reason: string;
+  public readonly skillName: string;
+  public readonly endpoint: string;
+  public readonly method: string;
+
+  constructor(args: { reason: string; skillName: string; endpoint: string; method: string }) {
+    super(`BLOCKED_REPLAY (${args.method} ${args.endpoint}): ${args.reason}`);
+    this.name = "BlockedReplayError";
+    this.reason = args.reason;
+    this.skillName = args.skillName;
+    this.endpoint = args.endpoint;
+    this.method = args.method;
+  }
+}
+
+export interface BlockedReplayLogEntry {
+  skillName: string;
+  method: string;
+  endpoint: string;
+  reason: string;
+  timestamp: string;
+}
+
+export interface ExecuteWithSelfHealOptions {
+  executeOptions: ExecuteCompiledStepsOptions;
+  provider?: RepairProvider;
+  verifyFn?: (skillDir: string) => Promise<boolean>;
+  loadStepsAfterHeal?: (skillDir: string) => Promise<CompiledHttpStep[]>;
+  onBlockedReplay?: (entry: BlockedReplayLogEntry) => void;
+}
+
+export async function executeWithSelfHeal(options: ExecuteWithSelfHealOptions) {
+  const invocationKey = options.executeOptions.idempotencyKey ?? crypto.randomUUID();
+  const initialOpts: ExecuteCompiledStepsOptions = {
+    ...options.executeOptions,
+    idempotencyKey: invocationKey,
+  };
+
+  try {
+    return await executeCompiledSteps(initialOpts);
+  } catch (err) {
+    if (!(err instanceof DriftError)) {
+      throw err;
+    }
+
+    const pkg = await loadGhostSkillPackage(options.executeOptions.skillDir);
+    const method = err.drift.method.toUpperCase();
+    const isWrite = WRITE_METHODS.has(method);
+
+    if (isWrite) {
+      const firewall = new FirewallProxy(pkg.permissions);
+      const endpoint = firewall.findEndpoint(err.drift.endpoint, method);
+      const hasIdempotencyKey = Boolean(endpoint?.idempotent && (err.idempotencyKey ?? invocationKey));
+
+      if (!hasIdempotencyKey) {
+        const reason =
+          "Write action is not marked idempotent: true in permissions.yaml (no idempotency key); automatic self-heal replay blocked to prevent duplicate side effects.";
+        const logEntry: BlockedReplayLogEntry = {
+          skillName: pkg.skillJson.name,
+          method,
+          endpoint: err.drift.endpoint,
+          reason,
+          timestamp: new Date().toISOString(),
+        };
+        options.onBlockedReplay?.(logEntry);
+        console.warn(`[GhostSkill][BLOCKED_REPLAY] ${method} ${err.drift.endpoint}: ${reason}`);
+
+        const gate = options.executeOptions.onHumanApproval;
+        if (!gate || !endpoint) {
+          throw new BlockedReplayError({
+            reason,
+            skillName: pkg.skillJson.name,
+            endpoint: err.drift.endpoint,
+            method,
+          });
+        }
+        const approved = await gate(endpoint, err.drift.endpoint, method);
+        if (!approved) {
+          throw new BlockedReplayError({
+            reason: `${reason} Human approval denied.`,
+            skillName: pkg.skillJson.name,
+            endpoint: err.drift.endpoint,
+            method,
+          });
+        }
+      }
+    }
+
+    const healRes = await healSkill({
+      skillDir: options.executeOptions.skillDir,
+      drift: err.drift,
+      provider: options.provider,
+      verifyFn: options.verifyFn,
+    });
+
+    if (!healRes.healed) {
+      throw new Error(healRes.error ?? "Self-healing repair failed; aborting replay.");
+    }
+
+    const nextSteps = options.loadStepsAfterHeal
+      ? await options.loadStepsAfterHeal(options.executeOptions.skillDir)
+      : options.executeOptions.steps;
+
+    return executeCompiledSteps({
+      ...initialOpts,
+      steps: nextSteps,
+      autoApprove: true,
+      idempotencyKey: err.idempotencyKey ?? invocationKey,
+    });
+  }
 }

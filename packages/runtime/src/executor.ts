@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import {
   DriftEventSchema,
   loadGhostSkillPackage,
@@ -20,11 +21,13 @@ export interface CompiledHttpStep {
 
 export class DriftError extends Error {
   public readonly drift: DriftEvent;
+  public readonly idempotencyKey?: string;
 
-  constructor(drift: DriftEvent) {
+  constructor(drift: DriftEvent, idempotencyKey?: string) {
     super(`DRIFT_DETECTED: ${drift.message}`);
     this.name = "DriftError";
     this.drift = DriftEventSchema.parse(drift);
+    this.idempotencyKey = idempotencyKey;
   }
 }
 
@@ -34,6 +37,7 @@ export interface ExecuteCompiledStepsOptions {
   domFallbacks?: DomFallbackStep[];
   enableDomFallback?: boolean;
   input?: Record<string, unknown>;
+  idempotencyKey?: string;
   keychain?: KeychainStore;
   metrics?: MetricsStore;
   fetchImpl?: typeof fetch;
@@ -181,6 +185,8 @@ export async function executeCompiledSteps(options: ExecuteCompiledStepsOptions)
   const keychain = options.keychain ?? new KeychainStore();
   const fetchFn = options.fetchImpl ?? fetch;
   const input = options.input ?? {};
+  const invocationIdempotencyKey = options.idempotencyKey ?? crypto.randomUUID();
+  const WRITE_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 
   let lastStatus = 200;
   let lastData: unknown = null;
@@ -201,12 +207,23 @@ export async function executeCompiledSteps(options: ExecuteCompiledStepsOptions)
         autoApprove: options.autoApprove,
         onHumanApproval: options.onHumanApproval,
       });
+      const matchedEndpoint = firewall.findEndpoint(resolvedUrl, step.method);
 
       const resolvedHeaders: Record<string, string> = {};
       for (const [k, v] of Object.entries(step.headers)) {
         const headerVal = await resolveTemplateString(v, input, keychain, stepResults);
         if (headerVal) {
           resolvedHeaders[k] = headerVal;
+        }
+      }
+
+      if (WRITE_METHODS.has(step.method.toUpperCase()) && matchedEndpoint?.idempotent) {
+        const idempHeader = matchedEndpoint.idempotency_header ?? "Idempotency-Key";
+        const alreadySet = Object.keys(resolvedHeaders).some(
+          (k) => k.toLowerCase() === idempHeader.toLowerCase(),
+        );
+        if (!alreadySet) {
+          resolvedHeaders[idempHeader] = invocationIdempotencyKey;
         }
       }
 
@@ -260,18 +277,21 @@ export async function executeCompiledSteps(options: ExecuteCompiledStepsOptions)
           ? response.status !== step.expectedStatus
           : response.status === 400 || response.status === 404 || response.status === 422;
       if (statusMismatch) {
-        throw new DriftError({
-          code: "DRIFT_DETECTED",
-          skillName: pkg.skillJson.name,
-          status: response.status,
-          endpoint: endpointWithoutQuery(resolvedUrl),
-          method: step.method,
-          message: `Endpoint returned HTTP ${response.status} (expected ${step.expectedStatus ?? 200})`,
-          expected: step.expectedStatus ?? 200,
-          actual: response.status,
-          responseBody: lastData,
-          timestamp: new Date().toISOString(),
-        });
+        throw new DriftError(
+          {
+            code: "DRIFT_DETECTED",
+            skillName: pkg.skillJson.name,
+            status: response.status,
+            endpoint: endpointWithoutQuery(resolvedUrl),
+            method: step.method,
+            message: `Endpoint returned HTTP ${response.status} (expected ${step.expectedStatus ?? 200})`,
+            expected: step.expectedStatus ?? 200,
+            actual: response.status,
+            responseBody: lastData,
+            timestamp: new Date().toISOString(),
+          },
+          invocationIdempotencyKey,
+        );
       }
 
       if (!response.ok) {

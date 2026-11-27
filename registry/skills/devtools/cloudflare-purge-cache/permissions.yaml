@@ -7,6 +7,7 @@ allowed_endpoints:
       - POST
     require_human_approval: true
     rate_limit: 30/minute
+    idempotent: false
 data_redaction:
   strip_headers:
     - Authorization

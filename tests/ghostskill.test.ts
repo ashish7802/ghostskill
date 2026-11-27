@@ -4,7 +4,7 @@ import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { compileTraceToSkill } from "../packages/compiler/src/index.js";
 import { loadGhostSkillPackage } from "../packages/core/src/index.js";
-import { healSkill } from "../packages/healer/src/index.js";
+import { BlockedReplayError, executeWithSelfHeal, healSkill } from "../packages/healer/src/index.js";
 import { detectAgents, installSkill } from "../packages/installer/src/index.js";
 import {
   buildTraceFromCapturedEvents,
@@ -266,6 +266,183 @@ describe("GhostSkill End-to-End Architecture", () => {
 
     expect(secondOrderSessionId).toBe("sess_42");
     expect(res.data).toEqual({ orderId: "ord_99", sessionId: "sess_42" });
+  });
+
+  it("self-heal replays an idempotent write once reusing the exact same Idempotency-Key", async () => {
+    const tmp = await makeTempDir("ghostskill-idemp-write-");
+    const skillDir = path.join(tmp, "stripe-refund");
+
+    const { trace } = buildTraceFromCapturedEvents({
+      name: "stripe-refund",
+      targetUrl: "https://api.stripe.com/v1/refunds",
+      rawEvents: [
+        {
+          id: "1",
+          timestamp: new Date().toISOString(),
+          url: "https://api.stripe.com/v1/refunds",
+          method: "POST",
+          status: 200,
+        },
+      ],
+    });
+    await compileTraceToSkill({
+      trace,
+      outputDir: skillDir,
+      idempotent: true,
+      idempotencyHeader: "Idempotency-Key",
+    });
+
+    const seenKeys: string[] = [];
+    let callCount = 0;
+
+    const result = await executeWithSelfHeal({
+      executeOptions: {
+        skillDir,
+        autoApprove: true,
+        steps: [
+          {
+            id: "1",
+            method: "POST",
+            url: "https://api.stripe.com/v1/refunds",
+            headers: {},
+            body: { charge: "ch_123" },
+            expectedStatus: 200,
+          },
+        ],
+        fetchImpl: async (_url, init) => {
+          callCount++;
+          const headers = init?.headers as Record<string, string>;
+          seenKeys.push(headers["Idempotency-Key"]);
+          if (callCount === 1) {
+            return new Response(JSON.stringify({ error: "drift" }), { status: 422 });
+          }
+          return new Response(JSON.stringify({ id: "re_ok" }), { status: 200 });
+        },
+      },
+      provider: {
+        name: "mock-llm",
+        repairRunner: async () => "```ts\nexport async function run() { return { ok: true }; }\n```",
+      },
+      verifyFn: async () => true,
+    });
+
+    expect(callCount).toBe(2);
+    expect(seenKeys[0]).toBeTruthy();
+    expect(seenKeys[1]).toBe(seenKeys[0]);
+    expect(result.data).toEqual({ id: "re_ok" });
+  });
+
+  it("fails closed and logs blocked replay when a non-idempotent write drifts without human approval", async () => {
+    const tmp = await makeTempDir("ghostskill-non-idemp-");
+    const skillDir = path.join(tmp, "razorpay-link");
+
+    const { trace } = buildTraceFromCapturedEvents({
+      name: "razorpay-link",
+      targetUrl: "https://api.razorpay.com/v1/payment_links",
+      rawEvents: [
+        {
+          id: "1",
+          timestamp: new Date().toISOString(),
+          url: "https://api.razorpay.com/v1/payment_links",
+          method: "POST",
+          status: 200,
+        },
+      ],
+    });
+    await compileTraceToSkill({ trace, outputDir: skillDir, idempotent: false });
+
+    let callCount = 0;
+    let repairCalled = false;
+    const blockedLogs: Array<{ reason: string; method: string }> = [];
+
+    await expect(
+      executeWithSelfHeal({
+        executeOptions: {
+          skillDir,
+          autoApprove: true,
+          steps: [
+            {
+              id: "1",
+              method: "POST",
+              url: "https://api.razorpay.com/v1/payment_links",
+              headers: {},
+              body: { amount: 1000 },
+              expectedStatus: 200,
+            },
+          ],
+          fetchImpl: async () => {
+            callCount++;
+            return new Response(JSON.stringify({ error: "bad request" }), { status: 400 });
+          },
+        },
+        provider: {
+          name: "mock-llm",
+          repairRunner: async () => {
+            repairCalled = true;
+            return "```ts\nexport async function run() { return { ok: true }; }\n```";
+          },
+        },
+        verifyFn: async () => true,
+        onBlockedReplay: (entry) => blockedLogs.push(entry),
+      }),
+    ).rejects.toThrow(BlockedReplayError);
+
+    expect(callCount).toBe(1);
+    expect(repairCalled).toBe(false);
+    expect(blockedLogs).toHaveLength(1);
+    expect(blockedLogs[0].method).toBe("POST");
+    expect(blockedLogs[0].reason).toContain("idempotent: true");
+  });
+
+  it("still self-heals and replays read (GET) calls on drift", async () => {
+    const tmp = await makeTempDir("ghostskill-read-heal-");
+    const skillDir = path.join(tmp, "get-orders");
+
+    const { trace } = buildTraceFromCapturedEvents({
+      name: "get-orders",
+      targetUrl: "https://api.example.com/v1/orders",
+      rawEvents: [
+        {
+          id: "1",
+          timestamp: new Date().toISOString(),
+          url: "https://api.example.com/v1/orders",
+          method: "GET",
+          status: 200,
+        },
+      ],
+    });
+    await compileTraceToSkill({ trace, outputDir: skillDir });
+
+    let callCount = 0;
+    const result = await executeWithSelfHeal({
+      executeOptions: {
+        skillDir,
+        steps: [
+          {
+            id: "1",
+            method: "GET",
+            url: "https://api.example.com/v1/orders",
+            headers: {},
+            expectedStatus: 200,
+          },
+        ],
+        fetchImpl: async () => {
+          callCount++;
+          if (callCount === 1) {
+            return new Response("Not Found", { status: 404 });
+          }
+          return new Response(JSON.stringify({ orders: [1, 2] }), { status: 200 });
+        },
+      },
+      provider: {
+        name: "mock-llm",
+        repairRunner: async () => "```ts\nexport async function run() { return { ok: true }; }\n```",
+      },
+      verifyFn: async () => true,
+    });
+
+    expect(callCount).toBe(2);
+    expect(result.data).toEqual({ orders: [1, 2] });
   });
 
   it("enforces FirewallProxy rules and emits DriftError on 404", async () => {

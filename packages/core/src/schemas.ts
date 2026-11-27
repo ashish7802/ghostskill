@@ -54,6 +54,8 @@ export const AllowedEndpointSchema = z.object({
   methods: z.array(HttpMethodSchema).min(1),
   require_human_approval: z.boolean().default(false),
   rate_limit: z.string().optional(),
+  idempotent: z.boolean().default(false),
+  idempotency_header: z.string().optional(),
 });
 export type AllowedEndpoint = z.infer<typeof AllowedEndpointSchema>;
 

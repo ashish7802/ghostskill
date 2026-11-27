@@ -16,7 +16,7 @@ import {
   type AllowedEndpoint,
   type DomFallbackStep,
 } from "@ghostskill/core";
-import { healSkill } from "@ghostskill/healer";
+import { BlockedReplayError, executeWithSelfHeal, healSkill } from "@ghostskill/healer";
 import { detectAgents, installSkill } from "@ghostskill/installer";
 import { recordSession } from "@ghostskill/recorder";
 import {
@@ -110,7 +110,8 @@ program
   .description("Execute a compiled GhostSkill deterministically ($0.00 LLM cost)")
   .option("-i, --input <json>", "JSON input parameters", "{}")
   .option("--auto-approve", "Auto-approve HITL endpoints", false)
-  .action(async (skill: string, opts: { input: string; autoApprove: boolean }) => {
+  .option("--heal", "Attempt single-shot self-healing on drift (only replays idempotent writes)", false)
+  .action(async (skill: string, opts: { input: string; autoApprove: boolean; heal: boolean }) => {
     const installedCandidate = path.join(os.homedir(), ".ghostskill", "installed", skill);
     let skillDir = path.resolve(skill);
     try {
@@ -145,14 +146,20 @@ program
           steps: CompiledHttpStep[];
           domFallbacks?: DomFallbackStep[];
         };
-        result = await executeCompiledSteps({
+        const execOpts = {
           skillDir: pkg.dir,
           steps: parsedSteps.steps,
           domFallbacks: parsedSteps.domFallbacks,
           enableDomFallback: Boolean(parsedSteps.domFallbacks?.length),
           input,
           ...runOptions,
-        });
+        };
+        result = opts.heal
+          ? await executeWithSelfHeal({
+              executeOptions: execOpts,
+              onBlockedReplay: (entry) => p.log.warn(`BLOCKED_REPLAY: ${entry.reason}`),
+            })
+          : await executeCompiledSteps(execOpts);
       } catch (err) {
         if ((err as NodeJS.ErrnoException).code !== "ENOENT") {
           throw err;
@@ -164,7 +171,9 @@ program
       }
       console.log(JSON.stringify(result, null, 2));
     } catch (err) {
-      if (err instanceof DriftError) {
+      if (err instanceof BlockedReplayError) {
+        p.log.error(err.message);
+      } else if (err instanceof DriftError) {
         p.log.warn(`DRIFT_DETECTED: ${err.drift.message}`);
         p.log.info(`Run: ghostskill heal ${skillDir}`);
       } else {

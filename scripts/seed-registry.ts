@@ -13,6 +13,8 @@ interface SeedSkill {
   body?: unknown;
   hints: Array<{ name: string; value: string | number | boolean; description: string }>;
   requireHumanApprovalForWrites: boolean;
+  idempotent?: boolean;
+  idempotencyHeader?: string;
 }
 
 const seeds: SeedSkill[] = [
@@ -31,6 +33,8 @@ const seeds: SeedSkill[] = [
       { name: "amount", value: 500, description: "Refund amount in cents" },
     ],
     requireHumanApprovalForWrites: true,
+    idempotent: true,
+    idempotencyHeader: "Idempotency-Key",
   },
   {
     category: "payments",
@@ -76,6 +80,8 @@ const seeds: SeedSkill[] = [
     body: { intent: "CAPTURE", purchase_units: [{ amount: { currency_code: "USD", value: "25.00" } }] },
     hints: [{ name: "amount", value: "25.00", description: "Order amount in USD" }],
     requireHumanApprovalForWrites: true,
+    idempotent: true,
+    idempotencyHeader: "PayPal-Request-Id",
   },
   {
     category: "payments",
@@ -418,6 +424,8 @@ async function main() {
       category: seed.category,
       author: "ashish7802",
       requireHumanApprovalForWrites: seed.requireHumanApprovalForWrites,
+      idempotent: seed.idempotent,
+      idempotencyHeader: seed.idempotencyHeader,
     });
     console.log(`Seeded ${seed.category}/${seed.folder}`);
   }

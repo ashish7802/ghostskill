@@ -17,6 +17,8 @@ export interface CompileOptions {
   category?: string;
   author?: string;
   requireHumanApprovalForWrites?: boolean;
+  idempotent?: boolean;
+  idempotencyHeader?: string;
 }
 
 export interface CompiledSkillResult {
@@ -70,7 +72,12 @@ function buildOutputJsonSchema(events: RecordedNetworkEvent[]): Record<string, u
   };
 }
 
-function buildPermissions(trace: RecordedTrace, requireApprovalForWrites: boolean): PermissionsYaml {
+function buildPermissions(
+  trace: RecordedTrace,
+  requireApprovalForWrites: boolean,
+  idempotent?: boolean,
+  idempotencyHeader?: string,
+): PermissionsYaml {
   const endpointMap = new Map<string, Set<RecordedNetworkEvent["method"]>>();
   for (const ev of trace.networkEvents) {
     let pathname = "/";
@@ -92,6 +99,8 @@ function buildPermissions(trace: RecordedTrace, requireApprovalForWrites: boolea
       methods,
       require_human_approval: requireApprovalForWrites && hasWrite,
       rate_limit: "30/minute",
+      idempotent: hasWrite ? (idempotent ?? false) : true,
+      ...(hasWrite && idempotencyHeader ? { idempotency_header: idempotencyHeader } : {}),
     };
   });
 
@@ -296,7 +305,12 @@ export async function compileTraceToSkill(options: CompileOptions): Promise<Comp
     domFallbacks: trace.domFallbacks,
   };
 
-  const permissions = buildPermissions(trace, options.requireHumanApprovalForWrites ?? true);
+  const permissions = buildPermissions(
+    trace,
+    options.requireHumanApprovalForWrites ?? true,
+    options.idempotent,
+    options.idempotencyHeader,
+  );
   const files: Record<string, string> = {
     "skill.json": JSON.stringify(skillJson, null, 2) + "\n",
     "steps.json": JSON.stringify(stepsPayload, null, 2) + "\n",

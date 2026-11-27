@@ -43,6 +43,16 @@ export class FirewallProxy {
     }
   }
 
+  findEndpoint(url: string, method: string): AllowedEndpoint | undefined {
+    const parsed = new URL(url);
+    const upperMethod = method.toUpperCase();
+    return this.permissions.allowed_endpoints.find((ep) => {
+      const pathMatch = globToRegex(ep.path).test(parsed.pathname);
+      const methodMatch = ep.methods.some((m) => m.toUpperCase() === upperMethod);
+      return pathMatch && methodMatch;
+    });
+  }
+
   async assertAllowed(ctx: FirewallCheckContext): Promise<void> {
     let parsed: URL;
     try {
@@ -64,11 +74,7 @@ export class FirewallProxy {
     }
 
     const method = ctx.method.toUpperCase();
-    const matched = this.permissions.allowed_endpoints.find((ep) => {
-      const pathMatch = globToRegex(ep.path).test(parsed.pathname);
-      const methodMatch = ep.methods.some((m) => m.toUpperCase() === method);
-      return pathMatch && methodMatch;
-    });
+    const matched = this.findEndpoint(ctx.url, method);
 
     if (!matched) {
       throw new FirewallError(
