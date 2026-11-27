@@ -9,7 +9,7 @@
     "apps/*"
   ],
   "scripts": {
-    "build": "npm run build --workspaces --if-present",
+    "build": "npm --workspace=@ghostskill/core run build && npm --workspace=@ghostskill/recorder run build && npm --workspace=@ghostskill/compiler run build && npm --workspace=@ghostskill/runtime run build && npm --workspace=@ghostskill/healer run build && npm --workspace=@ghostskill/installer run build && npm --workspace=ghostskill run build && npm --workspace=@ghostskill/studio run build",
     "test": "vitest run",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "studio": "npm --workspace=@ghostskill/studio run dev",
