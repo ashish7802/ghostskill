@@ -1,0 +1,51 @@
+{
+  "name": "razorpay-payment-link",
+  "version": "1.0.0",
+  "description": "Generate a Razorpay payment link deterministically",
+  "targetDomain": "api.razorpay.com",
+  "category": "payments",
+  "author": "ashish7802",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "amount": {
+        "type": "number",
+        "description": "Amount in paise"
+      },
+      "description": {
+        "type": "string",
+        "description": "Payment link description"
+      }
+    },
+    "required": [
+      "amount",
+      "description"
+    ],
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "number"
+      },
+      "data": {
+        "type": "object"
+      }
+    },
+    "required": [
+      "status",
+      "data"
+    ]
+  },
+  "endpoints": [
+    {
+      "method": "POST",
+      "url": "https://api.razorpay.com/v1/payment_links",
+      "path": "/v1/payment_links"
+    }
+  ],
+  "authNamespace": "ghostskill.razorpay-payment-link",
+  "createdAt": "2026-11-27T04:44:32.847Z",
+  "updatedAt": "2026-11-27T04:44:32.847Z"
+}

@@ -1,0 +1,51 @@
+{
+  "name": "github-create-issue",
+  "version": "1.0.0",
+  "description": "Create a GitHub issue in a repository with $0.00 LLM cost",
+  "targetDomain": "api.github.com",
+  "category": "devtools",
+  "author": "ashish7802",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "title": {
+        "type": "string",
+        "description": "Issue title"
+      },
+      "body": {
+        "type": "string",
+        "description": "Issue markdown body"
+      }
+    },
+    "required": [
+      "title",
+      "body"
+    ],
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "number"
+      },
+      "data": {
+        "type": "object"
+      }
+    },
+    "required": [
+      "status",
+      "data"
+    ]
+  },
+  "endpoints": [
+    {
+      "method": "POST",
+      "url": "https://api.github.com/repos/ashish7802/ghostskill/issues",
+      "path": "/repos/ashish7802/ghostskill/issues"
+    }
+  ],
+  "authNamespace": "ghostskill.github-create-issue",
+  "createdAt": "2026-11-27T04:44:32.855Z",
+  "updatedAt": "2026-11-27T04:44:32.855Z"
+}

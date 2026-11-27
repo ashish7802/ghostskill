@@ -1,0 +1,46 @@
+{
+  "name": "shopify-get-orders",
+  "version": "1.0.0",
+  "description": "Fetch Shopify store orders deterministically without vision browser overhead",
+  "targetDomain": "my-store.myshopify.com",
+  "category": "ecommerce",
+  "author": "ashish7802",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "description": "Order status filter (open, closed, any)"
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "number"
+      },
+      "data": {
+        "type": "object"
+      }
+    },
+    "required": [
+      "status",
+      "data"
+    ]
+  },
+  "endpoints": [
+    {
+      "method": "GET",
+      "url": "https://my-store.myshopify.com/admin/api/2025-01/orders.json?status={{status}}",
+      "path": "/admin/api/2025-01/orders.json"
+    }
+  ],
+  "authNamespace": "ghostskill.shopify-get-orders",
+  "createdAt": "2026-11-27T04:44:32.875Z",
+  "updatedAt": "2026-11-27T04:44:32.875Z"
+}

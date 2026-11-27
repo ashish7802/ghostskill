@@ -1,0 +1,51 @@
+{
+  "name": "linear-create-issue",
+  "version": "1.0.0",
+  "description": "Create a Linear issue via GraphQL deterministically at $0.00 LLM cost",
+  "targetDomain": "api.linear.app",
+  "category": "productivity",
+  "author": "ashish7802",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "title": {
+        "type": "string",
+        "description": "Linear issue title"
+      },
+      "teamId": {
+        "type": "string",
+        "description": "Linear team ID"
+      }
+    },
+    "required": [
+      "title",
+      "teamId"
+    ],
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "number"
+      },
+      "data": {
+        "type": "object"
+      }
+    },
+    "required": [
+      "status",
+      "data"
+    ]
+  },
+  "endpoints": [
+    {
+      "method": "POST",
+      "url": "https://api.linear.app/graphql",
+      "path": "/graphql"
+    }
+  ],
+  "authNamespace": "ghostskill.linear-create-issue",
+  "createdAt": "2026-11-27T04:44:32.930Z",
+  "updatedAt": "2026-11-27T04:44:32.930Z"
+}

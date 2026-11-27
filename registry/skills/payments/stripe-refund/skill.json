@@ -1,0 +1,51 @@
+{
+  "name": "stripe-refund",
+  "version": "1.0.0",
+  "description": "Create a deterministic Stripe refund via /v1/refunds with HITL firewall protection",
+  "targetDomain": "api.stripe.com",
+  "category": "payments",
+  "author": "ashish7802",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "charge_id": {
+        "type": "string",
+        "description": "Stripe Charge ID to refund"
+      },
+      "amount": {
+        "type": "number",
+        "description": "Refund amount in cents"
+      }
+    },
+    "required": [
+      "charge_id",
+      "amount"
+    ],
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "number"
+      },
+      "data": {
+        "type": "object"
+      }
+    },
+    "required": [
+      "status",
+      "data"
+    ]
+  },
+  "endpoints": [
+    {
+      "method": "POST",
+      "url": "https://api.stripe.com/v1/refunds",
+      "path": "/v1/refunds"
+    }
+  ],
+  "authNamespace": "ghostskill.stripe-refund",
+  "createdAt": "2026-11-27T04:44:32.838Z",
+  "updatedAt": "2026-11-27T04:44:32.838Z"
+}

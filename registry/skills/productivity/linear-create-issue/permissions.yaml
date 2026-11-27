@@ -1,0 +1,20 @@
+version: "1.0"
+skill_name: linear-create-issue
+target_domain: api.linear.app
+allowed_endpoints:
+  - path: /graphql
+    methods:
+      - POST
+    require_human_approval: false
+    rate_limit: 30/minute
+data_redaction:
+  strip_headers:
+    - Authorization
+    - Cookie
+  mask_payload_keys:
+    - card_number
+    - cvc
+    - ssn
+    - password
+local_storage:
+  keychain_namespace: ghostskill.linear-create-issue

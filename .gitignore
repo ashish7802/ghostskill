@@ -1,8 +1,9 @@
 node_modules/
-build/
 dist/
+.next/
+.turbo/
+*.tsbuildinfo
+.env
+.env.local
+.ghostskill-local/
 coverage/
-.DS_Store
-*.log
-.env*
-!.env.example
