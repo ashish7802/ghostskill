@@ -1,8 +1,10 @@
 #!/usr/bin/env node
 import { execFile, spawn } from "node:child_process";
 import fs from "node:fs/promises";
+import { createRequire } from "node:module";
 import os from "node:os";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 import * as p from "@clack/prompts";
 import { Command } from "commander";
@@ -205,7 +207,9 @@ program
   .action(async (skillDir: string) => {
     const absDir = path.resolve(skillDir);
     const pkg = await loadGhostSkillPackage(absDir);
-    await execFileAsync(process.execPath, ["--import", "tsx", pkg.verifyTestPath], {
+    const require = createRequire(import.meta.url);
+    const tsxLoaderUrl = pathToFileURL(require.resolve("tsx")).href;
+    await execFileAsync(process.execPath, ["--import", tsxLoaderUrl, pkg.verifyTestPath], {
       cwd: pkg.dir,
       timeout: 15_000,
     });

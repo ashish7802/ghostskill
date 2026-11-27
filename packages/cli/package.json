@@ -4,7 +4,7 @@
   "description": "Turn any website into a Zero-LLM-Cost, Self-Healing MCP Server + AI Agent Skill in 30 seconds.",
   "type": "module",
   "bin": {
-    "ghostskill": "./dist/index.js"
+    "ghostskill": "dist/index.js"
   },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
