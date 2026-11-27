@@ -1,0 +1,19 @@
+{
+  "steps": [
+    {
+      "id": "req-1",
+      "method": "POST",
+      "url": "https://www.zohoapis.in/books/v3/invoices",
+      "headers": {
+        "Authorization": "{{keychain:ghostskill.zoho-books-create-invoice:authorization}}",
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "customer_id": "{{customer_id}}",
+        "invoice_number": "{{invoice_number}}"
+      },
+      "expectedStatus": 200
+    }
+  ],
+  "domFallbacks": []
+}

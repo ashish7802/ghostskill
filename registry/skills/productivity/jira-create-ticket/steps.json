@@ -1,0 +1,26 @@
+{
+  "steps": [
+    {
+      "id": "req-1",
+      "method": "POST",
+      "url": "https://your-domain.atlassian.net/rest/api/3/issue",
+      "headers": {
+        "Authorization": "{{keychain:ghostskill.jira-create-ticket:authorization}}",
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "fields": {
+          "project": {
+            "key": "{{project_key}}"
+          },
+          "summary": "{{summary}}",
+          "issuetype": {
+            "name": "Task"
+          }
+        }
+      },
+      "expectedStatus": 200
+    }
+  ],
+  "domFallbacks": []
+}

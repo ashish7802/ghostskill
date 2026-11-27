@@ -1,0 +1,14 @@
+{
+  "steps": [
+    {
+      "id": "req-1",
+      "method": "GET",
+      "url": "https://my-store.myshopify.com/admin/api/2025-01/orders.json?status={{status}}",
+      "headers": {
+        "Authorization": "{{keychain:ghostskill.shopify-get-orders:authorization}}"
+      },
+      "expectedStatus": 200
+    }
+  ],
+  "domFallbacks": []
+}

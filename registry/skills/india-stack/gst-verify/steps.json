@@ -1,0 +1,14 @@
+{
+  "steps": [
+    {
+      "id": "req-1",
+      "method": "GET",
+      "url": "https://services.gst.gov.in/services/api/search/taxpayer?gstin={{gstin}}",
+      "headers": {
+        "Authorization": "{{keychain:ghostskill.gst-verify:authorization}}"
+      },
+      "expectedStatus": 200
+    }
+  ],
+  "domFallbacks": []
+}

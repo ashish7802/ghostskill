@@ -1,0 +1,14 @@
+{
+  "steps": [
+    {
+      "id": "req-1",
+      "method": "GET",
+      "url": "https://api.stripe.com/v1/charges?limit={{limit}}",
+      "headers": {
+        "Authorization": "{{keychain:ghostskill.stripe-list-charges:authorization}}"
+      },
+      "expectedStatus": 200
+    }
+  ],
+  "domFallbacks": []
+}

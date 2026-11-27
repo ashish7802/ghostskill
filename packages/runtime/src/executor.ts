@@ -2,6 +2,7 @@ import {
   DriftEventSchema,
   loadGhostSkillPackage,
   type AllowedEndpoint,
+  type DomFallbackStep,
   type DriftEvent,
 } from "@ghostskill/core";
 import { FirewallProxy } from "./firewall.js";
@@ -30,6 +31,8 @@ export class DriftError extends Error {
 export interface ExecuteCompiledStepsOptions {
   skillDir: string;
   steps: CompiledHttpStep[];
+  domFallbacks?: DomFallbackStep[];
+  enableDomFallback?: boolean;
   input?: Record<string, unknown>;
   keychain?: KeychainStore;
   metrics?: MetricsStore;
@@ -38,10 +41,42 @@ export interface ExecuteCompiledStepsOptions {
   onHumanApproval?: (endpoint: AllowedEndpoint, url: string, method: string) => Promise<boolean>;
 }
 
+export interface StepExecutionResult {
+  status: number;
+  data: unknown;
+}
+
+function getPathValue(obj: unknown, dotPath: string): unknown {
+  let current: unknown = obj;
+  for (const segment of dotPath.split(".")) {
+    if (current === null || current === undefined || typeof current !== "object") {
+      return undefined;
+    }
+    current = (current as Record<string, unknown>)[segment];
+  }
+  return current;
+}
+
+function resolveExpression(
+  expr: string,
+  input: Record<string, unknown>,
+  stepResults: StepExecutionResult[],
+): unknown {
+  const stepMatch = /^steps\.(\d+)\.(.+)$/.exec(expr);
+  if (stepMatch) {
+    const idx = Number(stepMatch[1]);
+    const stepRes = stepResults[idx];
+    if (!stepRes) return undefined;
+    return getPathValue(stepRes, stepMatch[2]);
+  }
+  return input[expr];
+}
+
 async function resolveTemplateString(
   raw: string,
   input: Record<string, unknown>,
   keychain: KeychainStore,
+  stepResults: StepExecutionResult[],
 ): Promise<string> {
   const keychainPattern = /\{\{keychain:([^:}]+):([^}]+)\}\}/g;
   let result = raw;
@@ -53,8 +88,8 @@ async function resolveTemplateString(
     result = result.replace(full, secret);
   }
 
-  return result.replace(/\{\{([a-zA-Z0-9_.-]+)\}\}/g, (_, key: string) => {
-    const val = input[key];
+  return result.replace(/\{\{([a-zA-Z0-9_.-]+)\}\}/g, (_, expr: string) => {
+    const val = resolveExpression(expr, input, stepResults);
     return val === undefined || val === null ? "" : String(val);
   });
 }
@@ -63,25 +98,69 @@ async function resolveTemplateValue(
   val: unknown,
   input: Record<string, unknown>,
   keychain: KeychainStore,
+  stepResults: StepExecutionResult[],
 ): Promise<unknown> {
   if (typeof val === "string") {
     const exactMatch = /^\{\{([a-zA-Z0-9_.-]+)\}\}$/.exec(val);
-    if (exactMatch && exactMatch[1] in input) {
-      return input[exactMatch[1]];
+    if (exactMatch) {
+      const resolved = resolveExpression(exactMatch[1], input, stepResults);
+      if (resolved !== undefined) {
+        return resolved;
+      }
     }
-    return resolveTemplateString(val, input, keychain);
+    return resolveTemplateString(val, input, keychain, stepResults);
   }
   if (Array.isArray(val)) {
-    return Promise.all(val.map((item) => resolveTemplateValue(item, input, keychain)));
+    return Promise.all(val.map((item) => resolveTemplateValue(item, input, keychain, stepResults)));
   }
   if (val && typeof val === "object") {
     const out: Record<string, unknown> = {};
     for (const [k, v] of Object.entries(val as Record<string, unknown>)) {
-      out[k] = await resolveTemplateValue(v, input, keychain);
+      out[k] = await resolveTemplateValue(v, input, keychain, stepResults);
     }
     return out;
   }
   return val;
+}
+
+async function runPlaywrightDomFallback(
+  domFallbacks: DomFallbackStep[],
+  input: Record<string, unknown>,
+  keychain: KeychainStore,
+): Promise<{ status: number; data: unknown }> {
+  const { chromium } = await import("playwright");
+  const browser = await chromium.launch({ headless: true });
+  const page = await browser.newPage();
+  try {
+    for (const step of domFallbacks) {
+      if (step.action === "navigate" && step.attributes.url) {
+        const url = await resolveTemplateString(step.attributes.url, input, keychain, []);
+        await page.goto(url, { waitUntil: "domcontentloaded" });
+      } else if (step.action === "fill") {
+        const value = step.valueTemplate
+          ? await resolveTemplateString(step.valueTemplate, input, keychain, [])
+          : "";
+        await page.locator(step.cssSelector).first().fill(value);
+      } else if (step.action === "click") {
+        await page.locator(step.cssSelector).first().click();
+      } else if (step.action === "submit") {
+        await page.locator(step.cssSelector).first().evaluate((el) => {
+          const form = el as unknown as { submit?: () => void };
+          form.submit?.();
+        });
+      }
+    }
+    return {
+      status: 200,
+      data: {
+        fallback: "playwright-dom",
+        url: page.url(),
+        title: await page.title(),
+      },
+    };
+  } finally {
+    await browser.close();
+  }
 }
 
 function endpointWithoutQuery(url: string): string {
@@ -105,10 +184,17 @@ export async function executeCompiledSteps(options: ExecuteCompiledStepsOptions)
 
   let lastStatus = 200;
   let lastData: unknown = null;
+  const stepResults: StepExecutionResult[] = [];
 
   try {
+    if (options.steps.length === 0 && options.domFallbacks && options.domFallbacks.length > 0) {
+      const fallbackRes = await runPlaywrightDomFallback(options.domFallbacks, input, keychain);
+      lastStatus = fallbackRes.status;
+      lastData = fallbackRes.data;
+    }
+
     for (const step of options.steps) {
-      const resolvedUrl = await resolveTemplateString(step.url, input, keychain);
+      const resolvedUrl = await resolveTemplateString(step.url, input, keychain, stepResults);
       await firewall.assertAllowed({
         url: resolvedUrl,
         method: step.method,
@@ -118,7 +204,7 @@ export async function executeCompiledSteps(options: ExecuteCompiledStepsOptions)
 
       const resolvedHeaders: Record<string, string> = {};
       for (const [k, v] of Object.entries(step.headers)) {
-        const headerVal = await resolveTemplateString(v, input, keychain);
+        const headerVal = await resolveTemplateString(v, input, keychain, stepResults);
         if (headerVal) {
           resolvedHeaders[k] = headerVal;
         }
@@ -129,7 +215,9 @@ export async function executeCompiledSteps(options: ExecuteCompiledStepsOptions)
         step.method.toUpperCase() !== "GET" &&
         step.method.toUpperCase() !== "HEAD";
 
-      const resolvedBody = hasBody ? await resolveTemplateValue(step.body, input, keychain) : undefined;
+      const resolvedBody = hasBody
+        ? await resolveTemplateValue(step.body, input, keychain, stepResults)
+        : undefined;
       const contentTypeHeader =
         Object.entries(resolvedHeaders).find(([k]) => k.toLowerCase() === "content-type")?.[1] ?? "";
       if (hasBody && typeof resolvedBody === "object" && !contentTypeHeader) {
@@ -189,6 +277,8 @@ export async function executeCompiledSteps(options: ExecuteCompiledStepsOptions)
       if (!response.ok) {
         throw new Error(`HTTP ${response.status} from ${endpointWithoutQuery(resolvedUrl)}`);
       }
+
+      stepResults.push({ status: lastStatus, data: lastData });
     }
 
     const durationMs = Math.round(performance.now() - start);
@@ -207,6 +297,29 @@ export async function executeCompiledSteps(options: ExecuteCompiledStepsOptions)
       data: lastData,
     };
   } catch (err) {
+    if (
+      options.enableDomFallback &&
+      options.domFallbacks &&
+      options.domFallbacks.length > 0 &&
+      (err instanceof DriftError || (err instanceof Error && err.message.startsWith("HTTP ")))
+    ) {
+      const fallbackRes = await runPlaywrightDomFallback(options.domFallbacks, input, keychain);
+      const durationMs = Math.round(performance.now() - start);
+      options.metrics?.recordExecution({
+        skillName: pkg.skillJson.name,
+        durationMs,
+        success: true,
+        drifted: false,
+      });
+      return {
+        skillName: pkg.skillJson.name,
+        status: fallbackRes.status,
+        durationMs,
+        llmCostUsd: 0,
+        data: fallbackRes.data,
+      };
+    }
+
     const durationMs = Math.round(performance.now() - start);
     options.metrics?.recordExecution({
       skillName: pkg.skillJson.name,

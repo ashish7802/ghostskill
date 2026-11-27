@@ -8,11 +8,22 @@ import * as p from "@clack/prompts";
 import { Command } from "commander";
 import { tsImport } from "tsx/esm/api";
 import { compileTraceToSkill } from "@ghostskill/compiler";
-import { loadGhostSkillPackage, RecordedTraceSchema, type AllowedEndpoint } from "@ghostskill/core";
+import {
+  loadGhostSkillPackage,
+  RecordedTraceSchema,
+  type AllowedEndpoint,
+  type DomFallbackStep,
+} from "@ghostskill/core";
 import { healSkill } from "@ghostskill/healer";
 import { detectAgents, installSkill } from "@ghostskill/installer";
 import { recordSession } from "@ghostskill/recorder";
-import { DriftError, KeychainStore, MetricsStore } from "@ghostskill/runtime";
+import {
+  DriftError,
+  executeCompiledSteps,
+  KeychainStore,
+  MetricsStore,
+  type CompiledHttpStep,
+} from "@ghostskill/runtime";
 
 const execFileAsync = promisify(execFile);
 
@@ -107,33 +118,48 @@ program
     }
 
     const pkg = await loadGhostSkillPackage(skillDir);
-    const mod = (await tsImport(pkg.runnerPath, import.meta.url)) as {
-      run: (
-        input: Record<string, unknown>,
-        options?: {
-          autoApprove?: boolean;
-          metrics?: MetricsStore;
-          onHumanApproval?: (endpoint: AllowedEndpoint, url: string, method: string) => Promise<boolean>;
-        },
-      ) => Promise<unknown>;
-    };
     const input = JSON.parse(opts.input) as Record<string, unknown>;
     const metrics = new MetricsStore();
+    const runOptions = {
+      autoApprove: opts.autoApprove,
+      metrics,
+      onHumanApproval: async (_ep: AllowedEndpoint, url: string, method: string) => {
+        if (!process.stdin.isTTY) {
+          return false;
+        }
+        const confirmed = await p.confirm({
+          message: `Allow HITL request ${method} ${url}?`,
+        });
+        return confirmed === true;
+      },
+    };
 
     try {
-      const result = await mod.run(input, {
-        autoApprove: opts.autoApprove,
-        metrics,
-        onHumanApproval: async (_ep, url, method) => {
-          if (!process.stdin.isTTY) {
-            return false;
-          }
-          const confirmed = await p.confirm({
-            message: `Allow HITL request ${method} ${url}?`,
-          });
-          return confirmed === true;
-        },
-      });
+      const stepsPath = path.join(pkg.dir, "steps.json");
+      let result: unknown;
+      try {
+        const rawSteps = await fs.readFile(stepsPath, "utf8");
+        const parsedSteps = JSON.parse(rawSteps) as {
+          steps: CompiledHttpStep[];
+          domFallbacks?: DomFallbackStep[];
+        };
+        result = await executeCompiledSteps({
+          skillDir: pkg.dir,
+          steps: parsedSteps.steps,
+          domFallbacks: parsedSteps.domFallbacks,
+          enableDomFallback: Boolean(parsedSteps.domFallbacks?.length),
+          input,
+          ...runOptions,
+        });
+      } catch (err) {
+        if ((err as NodeJS.ErrnoException).code !== "ENOENT") {
+          throw err;
+        }
+        const mod = (await tsImport(pkg.runnerPath, import.meta.url)) as {
+          run: (input: Record<string, unknown>, options?: typeof runOptions) => Promise<unknown>;
+        };
+        result = await mod.run(input, runOptions);
+      }
       console.log(JSON.stringify(result, null, 2));
     } catch (err) {
       if (err instanceof DriftError) {

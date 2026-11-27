@@ -1,0 +1,20 @@
+{
+  "steps": [
+    {
+      "id": "req-1",
+      "method": "POST",
+      "url": "https://my-store.myshopify.com/admin/api/2025-01/inventory_levels/set.json",
+      "headers": {
+        "Authorization": "{{keychain:ghostskill.shopify-update-inventory:authorization}}",
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "location_id": 101,
+        "inventory_item_id": 202,
+        "available": "{{available}}"
+      },
+      "expectedStatus": 200
+    }
+  ],
+  "domFallbacks": []
+}

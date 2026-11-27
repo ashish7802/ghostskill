@@ -1,0 +1,14 @@
+{
+  "steps": [
+    {
+      "id": "req-1",
+      "method": "GET",
+      "url": "https://app.posthog.com/api/projects/1/events/?limit={{limit}}",
+      "headers": {
+        "Authorization": "{{keychain:ghostskill.posthog-list-events:authorization}}"
+      },
+      "expectedStatus": 200
+    }
+  ],
+  "domFallbacks": []
+}

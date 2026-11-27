@@ -1,0 +1,19 @@
+{
+  "steps": [
+    {
+      "id": "req-1",
+      "method": "POST",
+      "url": "https://api.razorpay.com/v1/payments/validate/account",
+      "headers": {
+        "Authorization": "{{keychain:ghostskill.upi-verify-vpa:authorization}}",
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "entity": "vpa",
+        "value": "{{vpa}}"
+      },
+      "expectedStatus": 200
+    }
+  ],
+  "domFallbacks": []
+}

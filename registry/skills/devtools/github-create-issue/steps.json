@@ -1,0 +1,19 @@
+{
+  "steps": [
+    {
+      "id": "req-1",
+      "method": "POST",
+      "url": "https://api.github.com/repos/ashish7802/ghostskill/issues",
+      "headers": {
+        "Authorization": "{{keychain:ghostskill.github-create-issue:authorization}}",
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "title": "{{title}}",
+        "body": "{{body}}"
+      },
+      "expectedStatus": 200
+    }
+  ],
+  "domFallbacks": []
+}

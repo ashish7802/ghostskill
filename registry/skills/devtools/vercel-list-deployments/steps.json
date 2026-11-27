@@ -1,0 +1,14 @@
+{
+  "steps": [
+    {
+      "id": "req-1",
+      "method": "GET",
+      "url": "https://api.vercel.com/v6/deployments?limit={{limit}}",
+      "headers": {
+        "Authorization": "{{keychain:ghostskill.vercel-list-deployments:authorization}}"
+      },
+      "expectedStatus": 200
+    }
+  ],
+  "domFallbacks": []
+}

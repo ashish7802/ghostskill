@@ -1,0 +1,31 @@
+{
+  "steps": [
+    {
+      "id": "req-1",
+      "method": "POST",
+      "url": "https://api.notion.com/v1/pages",
+      "headers": {
+        "Authorization": "{{keychain:ghostskill.notion-create-page:authorization}}",
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "parent": {
+          "database_id": "{{database_id}}"
+        },
+        "properties": {
+          "Name": {
+            "title": [
+              {
+                "text": {
+                  "content": "{{title}}"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "expectedStatus": 200
+    }
+  ],
+  "domFallbacks": []
+}

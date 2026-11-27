@@ -1,0 +1,14 @@
+{
+  "steps": [
+    {
+      "id": "req-1",
+      "method": "GET",
+      "url": "https://api.razorpay.com/v1/payments/{{payment_id}}",
+      "headers": {
+        "Authorization": "{{keychain:ghostskill.razorpay-fetch-payment:authorization}}"
+      },
+      "expectedStatus": 200
+    }
+  ],
+  "domFallbacks": []
+}

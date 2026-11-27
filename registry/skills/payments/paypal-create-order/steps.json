@@ -1,0 +1,26 @@
+{
+  "steps": [
+    {
+      "id": "req-1",
+      "method": "POST",
+      "url": "https://api-m.paypal.com/v2/checkout/orders",
+      "headers": {
+        "Authorization": "{{keychain:ghostskill.paypal-create-order:authorization}}",
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "intent": "CAPTURE",
+        "purchase_units": [
+          {
+            "amount": {
+              "currency_code": "USD",
+              "value": "{{amount}}"
+            }
+          }
+        ]
+      },
+      "expectedStatus": 200
+    }
+  ],
+  "domFallbacks": []
+}

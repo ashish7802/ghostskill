@@ -1,0 +1,19 @@
+{
+  "steps": [
+    {
+      "id": "req-1",
+      "method": "POST",
+      "url": "https://api.stripe.com/v1/refunds",
+      "headers": {
+        "Authorization": "{{keychain:ghostskill.stripe-refund:authorization}}",
+        "Content-Type": "application/x-www-form-urlencoded"
+      },
+      "body": {
+        "charge": "{{charge_id}}",
+        "amount": "{{amount}}"
+      },
+      "expectedStatus": 200
+    }
+  ],
+  "domFallbacks": []
+}

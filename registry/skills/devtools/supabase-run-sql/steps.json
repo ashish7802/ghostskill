@@ -1,0 +1,14 @@
+{
+  "steps": [
+    {
+      "id": "req-1",
+      "method": "GET",
+      "url": "https://demo.supabase.co/rest/v1/users?select={{select}}",
+      "headers": {
+        "Authorization": "{{keychain:ghostskill.supabase-run-sql:authorization}}"
+      },
+      "expectedStatus": 200
+    }
+  ],
+  "domFallbacks": []
+}

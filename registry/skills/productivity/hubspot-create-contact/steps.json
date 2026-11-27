@@ -1,0 +1,21 @@
+{
+  "steps": [
+    {
+      "id": "req-1",
+      "method": "POST",
+      "url": "https://api.hubapi.com/crm/v3/objects/contacts",
+      "headers": {
+        "Authorization": "{{keychain:ghostskill.hubspot-create-contact:authorization}}",
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "properties": {
+          "email": "{{email}}",
+          "firstname": "{{firstname}}"
+        }
+      },
+      "expectedStatus": 200
+    }
+  ],
+  "domFallbacks": []
+}

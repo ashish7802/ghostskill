@@ -1,0 +1,22 @@
+{
+  "steps": [
+    {
+      "id": "req-1",
+      "method": "POST",
+      "url": "https://api.linear.app/graphql",
+      "headers": {
+        "Authorization": "{{keychain:ghostskill.linear-create-issue:authorization}}",
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "query": "mutation IssueCreate($title: String!, $teamId: String!) { issueCreate(input: { title: $title, teamId: $teamId }) { success } }",
+        "variables": {
+          "title": "{{title}}",
+          "teamId": "{{teamId}}"
+        }
+      },
+      "expectedStatus": 200
+    }
+  ],
+  "domFallbacks": []
+}

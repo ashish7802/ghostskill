@@ -206,6 +206,68 @@ describe("GhostSkill End-to-End Architecture", () => {
     expect(sentBody).toBe("charge=ch_xyz&amount=500");
   });
 
+  it("chains multi-step responses using {{steps.0.data.id}} templates", async () => {
+    const tmp = await makeTempDir("ghostskill-chain-");
+    const skillDir = path.join(tmp, "chain-skill");
+
+    const { trace } = buildTraceFromCapturedEvents({
+      name: "chain-skill",
+      targetUrl: "https://api.example.com/v1/sessions",
+      rawEvents: [
+        {
+          id: "1",
+          timestamp: new Date().toISOString(),
+          url: "https://api.example.com/v1/sessions",
+          method: "POST",
+          status: 200,
+        },
+        {
+          id: "2",
+          timestamp: new Date().toISOString(),
+          url: "https://api.example.com/v1/orders",
+          method: "POST",
+          status: 200,
+        },
+      ],
+    });
+    await compileTraceToSkill({ trace, outputDir: skillDir });
+
+    let secondOrderSessionId = "";
+    const res = await executeCompiledSteps({
+      skillDir,
+      autoApprove: true,
+      steps: [
+        {
+          id: "1",
+          method: "POST",
+          url: "https://api.example.com/v1/sessions",
+          headers: {},
+          body: { user: "ada" },
+        },
+        {
+          id: "2",
+          method: "POST",
+          url: "https://api.example.com/v1/orders",
+          headers: {},
+          body: { sessionId: "{{steps.0.data.id}}", item: "pro-plan" },
+        },
+      ],
+      fetchImpl: async (url, init) => {
+        if (String(url).endsWith("/sessions")) {
+          return new Response(JSON.stringify({ id: "sess_42" }), { status: 200 });
+        }
+        const parsed = JSON.parse(String(init?.body ?? "{}")) as { sessionId?: string };
+        secondOrderSessionId = parsed.sessionId ?? "";
+        return new Response(JSON.stringify({ orderId: "ord_99", sessionId: secondOrderSessionId }), {
+          status: 200,
+        });
+      },
+    });
+
+    expect(secondOrderSessionId).toBe("sess_42");
+    expect(res.data).toEqual({ orderId: "ord_99", sessionId: "sess_42" });
+  });
+
   it("enforces FirewallProxy rules and emits DriftError on 404", async () => {
     const tmp = await makeTempDir("ghostskill-fw-");
     const skillDir = path.join(tmp, "demo-skill");

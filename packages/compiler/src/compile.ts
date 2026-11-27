@@ -284,9 +284,22 @@ export async function compileTraceToSkill(options: CompileOptions): Promise<Comp
     updatedAt: now,
   });
 
+  const stepsPayload = {
+    steps: trace.networkEvents.map((ev) => ({
+      id: ev.id,
+      method: ev.method,
+      url: ev.url,
+      headers: ev.requestHeaders,
+      body: ev.requestBody,
+      expectedStatus: ev.status,
+    })),
+    domFallbacks: trace.domFallbacks,
+  };
+
   const permissions = buildPermissions(trace, options.requireHumanApprovalForWrites ?? true);
   const files: Record<string, string> = {
     "skill.json": JSON.stringify(skillJson, null, 2) + "\n",
+    "steps.json": JSON.stringify(stepsPayload, null, 2) + "\n",
     "permissions.yaml": YAML.stringify(permissions),
     "SKILL.md": renderSkillMd(skillJson, trace),
     "runner.ts": renderRunnerTs(trace),

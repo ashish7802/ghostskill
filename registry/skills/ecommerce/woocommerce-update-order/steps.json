@@ -1,0 +1,18 @@
+{
+  "steps": [
+    {
+      "id": "req-1",
+      "method": "PUT",
+      "url": "https://shop.example.com/wp-json/wc/v3/orders/456",
+      "headers": {
+        "Authorization": "{{keychain:ghostskill.woocommerce-update-order:authorization}}",
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "status": "{{status}}"
+      },
+      "expectedStatus": 200
+    }
+  ],
+  "domFallbacks": []
+}

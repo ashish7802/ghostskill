@@ -1,0 +1,14 @@
+{
+  "steps": [
+    {
+      "id": "req-1",
+      "method": "GET",
+      "url": "https://shop.example.com/wp-json/wc/v3/products?per_page={{per_page}}",
+      "headers": {
+        "Authorization": "{{keychain:ghostskill.woocommerce-list-products:authorization}}"
+      },
+      "expectedStatus": 200
+    }
+  ],
+  "domFallbacks": []
+}

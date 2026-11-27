@@ -1,0 +1,14 @@
+{
+  "steps": [
+    {
+      "id": "req-1",
+      "method": "GET",
+      "url": "https://api.kite.trade/quote?i={{instrument}}",
+      "headers": {
+        "Authorization": "{{keychain:ghostskill.zerodha-kite-quote:authorization}}"
+      },
+      "expectedStatus": 200
+    }
+  ],
+  "domFallbacks": []
+}

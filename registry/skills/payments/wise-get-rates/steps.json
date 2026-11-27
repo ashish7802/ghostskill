@@ -1,0 +1,14 @@
+{
+  "steps": [
+    {
+      "id": "req-1",
+      "method": "GET",
+      "url": "https://api.wise.com/v1/rates?source={{source}}&target={{target}}",
+      "headers": {
+        "Authorization": "{{keychain:ghostskill.wise-get-rates:authorization}}"
+      },
+      "expectedStatus": 200
+    }
+  ],
+  "domFallbacks": []
+}

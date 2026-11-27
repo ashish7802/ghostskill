@@ -1,0 +1,19 @@
+{
+  "steps": [
+    {
+      "id": "req-1",
+      "method": "POST",
+      "url": "https://slack.com/api/chat.postMessage",
+      "headers": {
+        "Authorization": "{{keychain:ghostskill.slack-post-message:authorization}}",
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "channel": "{{channel}}",
+        "text": "{{text}}"
+      },
+      "expectedStatus": 200
+    }
+  ],
+  "domFallbacks": []
+}

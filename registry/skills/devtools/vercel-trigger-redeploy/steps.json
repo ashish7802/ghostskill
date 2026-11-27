@@ -1,0 +1,19 @@
+{
+  "steps": [
+    {
+      "id": "req-1",
+      "method": "POST",
+      "url": "https://api.vercel.com/v13/deployments",
+      "headers": {
+        "Authorization": "{{keychain:ghostskill.vercel-trigger-redeploy:authorization}}",
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "name": "{{project_name}}",
+        "target": "production"
+      },
+      "expectedStatus": 200
+    }
+  ],
+  "domFallbacks": []
+}

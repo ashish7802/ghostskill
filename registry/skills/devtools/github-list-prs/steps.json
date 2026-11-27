@@ -1,0 +1,14 @@
+{
+  "steps": [
+    {
+      "id": "req-1",
+      "method": "GET",
+      "url": "https://api.github.com/repos/ashish7802/ghostskill/pulls?state={{state}}",
+      "headers": {
+        "Authorization": "{{keychain:ghostskill.github-list-prs:authorization}}"
+      },
+      "expectedStatus": 200
+    }
+  ],
+  "domFallbacks": []
+}

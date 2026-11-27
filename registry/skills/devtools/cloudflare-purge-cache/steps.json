@@ -1,0 +1,18 @@
+{
+  "steps": [
+    {
+      "id": "req-1",
+      "method": "POST",
+      "url": "https://api.cloudflare.com/client/v4/zones/{{zone_id}}/purge_cache",
+      "headers": {
+        "Authorization": "{{keychain:ghostskill.cloudflare-purge-cache:authorization}}",
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "purge_everything": true
+      },
+      "expectedStatus": 200
+    }
+  ],
+  "domFallbacks": []
+}

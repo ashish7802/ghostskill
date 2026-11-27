@@ -1,0 +1,14 @@
+{
+  "steps": [
+    {
+      "id": "req-1",
+      "method": "GET",
+      "url": "https://api.airtable.com/v0/app123/Leads?maxRecords={{maxRecords}}",
+      "headers": {
+        "Authorization": "{{keychain:ghostskill.airtable-list-records:authorization}}"
+      },
+      "expectedStatus": 200
+    }
+  ],
+  "domFallbacks": []
+}
