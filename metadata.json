@@ -1,0 +1,6 @@
+{
+  "name": "LeadLedger — Indian B2B Prospect Audit & Outreach",
+  "description": "Audit, deduplicate, enrich, and manage outreach across Indian B2B prospect lead lists with CSV import and export.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
