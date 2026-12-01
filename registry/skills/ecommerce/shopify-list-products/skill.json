@@ -1,0 +1,46 @@
+{
+  "name": "shopify-list-products",
+  "version": "1.0.0",
+  "description": "List products from a Shopify store deterministically",
+  "targetDomain": "example.myshopify.com",
+  "category": "ecommerce",
+  "author": "ashish7802",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "limit": {
+        "type": "number",
+        "description": "Max products to fetch"
+      }
+    },
+    "required": [
+      "limit"
+    ],
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "number"
+      },
+      "data": {
+        "type": "object"
+      }
+    },
+    "required": [
+      "status",
+      "data"
+    ]
+  },
+  "endpoints": [
+    {
+      "method": "GET",
+      "url": "https://example.myshopify.com/admin/api/2024-10/products.json?limit={{limit}}",
+      "path": "/admin/api/2024-10/products.json"
+    }
+  ],
+  "authNamespace": "ghostskill.shopify-list-products",
+  "createdAt": "2026-12-01T02:03:11.220Z",
+  "updatedAt": "2026-12-01T02:03:11.220Z"
+}

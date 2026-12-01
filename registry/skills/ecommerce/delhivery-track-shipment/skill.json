@@ -1,0 +1,46 @@
+{
+  "name": "delhivery-track-shipment",
+  "version": "1.0.0",
+  "description": "Track a Delhivery shipment by waybill number",
+  "targetDomain": "track.delhivery.com",
+  "category": "ecommerce",
+  "author": "ashish7802",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "waybill": {
+        "type": "string",
+        "description": "Delhivery AWB waybill number"
+      }
+    },
+    "required": [
+      "waybill"
+    ],
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "number"
+      },
+      "data": {
+        "type": "object"
+      }
+    },
+    "required": [
+      "status",
+      "data"
+    ]
+  },
+  "endpoints": [
+    {
+      "method": "GET",
+      "url": "https://track.delhivery.com/api/v1/packages/json/?waybill={{waybill}}",
+      "path": "/api/v1/packages/json/"
+    }
+  ],
+  "authNamespace": "ghostskill.delhivery-track-shipment",
+  "createdAt": "2026-12-01T02:03:11.204Z",
+  "updatedAt": "2026-12-01T02:03:11.204Z"
+}

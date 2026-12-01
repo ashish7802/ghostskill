@@ -1,0 +1,14 @@
+{
+  "steps": [
+    {
+      "id": "req-1",
+      "method": "GET",
+      "url": "https://track.delhivery.com/api/v1/packages/json/?waybill={{waybill}}",
+      "headers": {
+        "Authorization": "{{keychain:ghostskill.delhivery-track-shipment:authorization}}"
+      },
+      "expectedStatus": 200
+    }
+  ],
+  "domFallbacks": []
+}

@@ -1,0 +1,46 @@
+{
+  "name": "netlify-trigger-build",
+  "version": "1.0.0",
+  "description": "Trigger a Netlify site deployment build via API",
+  "targetDomain": "api.netlify.com",
+  "category": "devtools",
+  "author": "ashish7802",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "clear_cache": {
+        "type": "boolean",
+        "description": "Whether to clear build cache"
+      }
+    },
+    "required": [
+      "clear_cache"
+    ],
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "number"
+      },
+      "data": {
+        "type": "object"
+      }
+    },
+    "required": [
+      "status",
+      "data"
+    ]
+  },
+  "endpoints": [
+    {
+      "method": "POST",
+      "url": "https://api.netlify.com/api/v1/sites/site_123/builds",
+      "path": "/api/v1/sites/site_123/builds"
+    }
+  ],
+  "authNamespace": "ghostskill.netlify-trigger-build",
+  "createdAt": "2026-12-01T02:03:11.147Z",
+  "updatedAt": "2026-12-01T02:03:11.147Z"
+}

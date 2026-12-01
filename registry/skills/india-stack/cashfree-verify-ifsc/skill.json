@@ -1,0 +1,46 @@
+{
+  "name": "cashfree-verify-ifsc",
+  "version": "1.0.0",
+  "description": "Verify an Indian bank IFSC code and fetch branch details",
+  "targetDomain": "api.cashfree.com",
+  "category": "india-stack",
+  "author": "ashish7802",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "ifsc": {
+        "type": "string",
+        "description": "11-character bank IFSC code"
+      }
+    },
+    "required": [
+      "ifsc"
+    ],
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "number"
+      },
+      "data": {
+        "type": "object"
+      }
+    },
+    "required": [
+      "status",
+      "data"
+    ]
+  },
+  "endpoints": [
+    {
+      "method": "GET",
+      "url": "https://api.cashfree.com/verification/ifsc?ifsc={{ifsc}}",
+      "path": "/verification/ifsc"
+    }
+  ],
+  "authNamespace": "ghostskill.cashfree-verify-ifsc",
+  "createdAt": "2026-12-01T02:03:11.233Z",
+  "updatedAt": "2026-12-01T02:03:11.233Z"
+}

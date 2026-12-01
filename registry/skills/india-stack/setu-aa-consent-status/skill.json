@@ -1,0 +1,46 @@
+{
+  "name": "setu-aa-consent-status",
+  "version": "1.0.0",
+  "description": "Check Account Aggregator consent status via Setu",
+  "targetDomain": "fiu-uat.setu.co",
+  "category": "india-stack",
+  "author": "ashish7802",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "consent_id": {
+        "type": "string",
+        "description": "Setu AA consent ID"
+      }
+    },
+    "required": [
+      "consent_id"
+    ],
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "number"
+      },
+      "data": {
+        "type": "object"
+      }
+    },
+    "required": [
+      "status",
+      "data"
+    ]
+  },
+  "endpoints": [
+    {
+      "method": "GET",
+      "url": "https://fiu-uat.setu.co/consents/{{consent_id}}",
+      "path": "/consents/param"
+    }
+  ],
+  "authNamespace": "ghostskill.setu-aa-consent-status",
+  "createdAt": "2026-12-01T02:03:11.246Z",
+  "updatedAt": "2026-12-01T02:03:11.246Z"
+}

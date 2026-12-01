@@ -1,0 +1,21 @@
+version: "1.0"
+skill_name: discord-send-message
+target_domain: discord.com
+allowed_endpoints:
+  - path: /api/v10/channels/123456789/messages
+    methods:
+      - POST
+    require_human_approval: false
+    rate_limit: 30/minute
+    idempotent: false
+data_redaction:
+  strip_headers:
+    - Authorization
+    - Cookie
+  mask_payload_keys:
+    - card_number
+    - cvc
+    - ssn
+    - password
+local_storage:
+  keychain_namespace: ghostskill.discord-send-message

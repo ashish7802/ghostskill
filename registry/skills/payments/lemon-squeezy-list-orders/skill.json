@@ -1,0 +1,46 @@
+{
+  "name": "lemon-squeezy-list-orders",
+  "version": "1.0.0",
+  "description": "List recent Lemon Squeezy orders at $0.00 LLM cost",
+  "targetDomain": "api.lemonsqueezy.com",
+  "category": "payments",
+  "author": "ashish7802",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "page_size": {
+        "type": "number",
+        "description": "Number of orders per page"
+      }
+    },
+    "required": [
+      "page_size"
+    ],
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "number"
+      },
+      "data": {
+        "type": "object"
+      }
+    },
+    "required": [
+      "status",
+      "data"
+    ]
+  },
+  "endpoints": [
+    {
+      "method": "GET",
+      "url": "https://api.lemonsqueezy.com/v1/orders?page[size]={{page_size}}",
+      "path": "/v1/orders"
+    }
+  ],
+  "authNamespace": "ghostskill.lemon-squeezy-list-orders",
+  "createdAt": "2026-12-01T02:03:11.134Z",
+  "updatedAt": "2026-12-01T02:03:11.134Z"
+}

@@ -1,0 +1,14 @@
+{
+  "steps": [
+    {
+      "id": "req-1",
+      "method": "GET",
+      "url": "https://api.lemonsqueezy.com/v1/orders?page[size]={{page_size}}",
+      "headers": {
+        "Authorization": "{{keychain:ghostskill.lemon-squeezy-list-orders:authorization}}"
+      },
+      "expectedStatus": 200
+    }
+  ],
+  "domFallbacks": []
+}

@@ -1,0 +1,23 @@
+{
+  "steps": [
+    {
+      "id": "req-1",
+      "method": "POST",
+      "url": "https://app.asana.com/api/1.0/tasks",
+      "headers": {
+        "Authorization": "{{keychain:ghostskill.asana-create-task:authorization}}",
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "data": {
+          "name": "{{task_name}}",
+          "projects": [
+            "{{project_id}}"
+          ]
+        }
+      },
+      "expectedStatus": 200
+    }
+  ],
+  "domFallbacks": []
+}

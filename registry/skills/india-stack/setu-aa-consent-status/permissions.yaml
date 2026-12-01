@@ -1,0 +1,21 @@
+version: "1.0"
+skill_name: setu-aa-consent-status
+target_domain: fiu-uat.setu.co
+allowed_endpoints:
+  - path: /consents/param
+    methods:
+      - GET
+    require_human_approval: false
+    rate_limit: 30/minute
+    idempotent: true
+data_redaction:
+  strip_headers:
+    - Authorization
+    - Cookie
+  mask_payload_keys:
+    - card_number
+    - cvc
+    - ssn
+    - password
+local_storage:
+  keychain_namespace: ghostskill.setu-aa-consent-status

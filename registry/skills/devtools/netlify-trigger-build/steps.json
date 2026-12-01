@@ -1,0 +1,18 @@
+{
+  "steps": [
+    {
+      "id": "req-1",
+      "method": "POST",
+      "url": "https://api.netlify.com/api/v1/sites/site_123/builds",
+      "headers": {
+        "Authorization": "{{keychain:ghostskill.netlify-trigger-build:authorization}}",
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "clear_cache": "{{clear_cache}}"
+      },
+      "expectedStatus": 200
+    }
+  ],
+  "domFallbacks": []
+}

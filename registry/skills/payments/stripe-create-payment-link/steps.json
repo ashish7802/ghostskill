@@ -1,0 +1,19 @@
+{
+  "steps": [
+    {
+      "id": "req-1",
+      "method": "POST",
+      "url": "https://api.stripe.com/v{{quantity}}/payment_links",
+      "headers": {
+        "Authorization": "{{keychain:ghostskill.stripe-create-payment-link:authorization}}",
+        "Content-Type": "application/x-www-form-urlencoded"
+      },
+      "body": {
+        "line_items[0][price]": "{{price_id}}",
+        "line_items[0][quantity]": "{{quantity}}"
+      },
+      "expectedStatus": 200
+    }
+  ],
+  "domFallbacks": []
+}

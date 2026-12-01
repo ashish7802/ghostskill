@@ -1,0 +1,21 @@
+version: "1.0"
+skill_name: lemon-squeezy-list-orders
+target_domain: api.lemonsqueezy.com
+allowed_endpoints:
+  - path: /v1/orders
+    methods:
+      - GET
+    require_human_approval: false
+    rate_limit: 30/minute
+    idempotent: true
+data_redaction:
+  strip_headers:
+    - Authorization
+    - Cookie
+  mask_payload_keys:
+    - card_number
+    - cvc
+    - ssn
+    - password
+local_storage:
+  keychain_namespace: ghostskill.lemon-squeezy-list-orders

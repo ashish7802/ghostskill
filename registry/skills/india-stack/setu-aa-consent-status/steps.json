@@ -1,0 +1,14 @@
+{
+  "steps": [
+    {
+      "id": "req-1",
+      "method": "GET",
+      "url": "https://fiu-uat.setu.co/consents/{{consent_id}}",
+      "headers": {
+        "Authorization": "{{keychain:ghostskill.setu-aa-consent-status:authorization}}"
+      },
+      "expectedStatus": 200
+    }
+  ],
+  "domFallbacks": []
+}

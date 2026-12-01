@@ -1,0 +1,21 @@
+version: "1.0"
+skill_name: asana-create-task
+target_domain: app.asana.com
+allowed_endpoints:
+  - path: /api/1.0/tasks
+    methods:
+      - POST
+    require_human_approval: false
+    rate_limit: 30/minute
+    idempotent: false
+data_redaction:
+  strip_headers:
+    - Authorization
+    - Cookie
+  mask_payload_keys:
+    - card_number
+    - cvc
+    - ssn
+    - password
+local_storage:
+  keychain_namespace: ghostskill.asana-create-task

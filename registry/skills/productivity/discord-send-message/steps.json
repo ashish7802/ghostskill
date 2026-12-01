@@ -1,0 +1,18 @@
+{
+  "steps": [
+    {
+      "id": "req-1",
+      "method": "POST",
+      "url": "https://discord.com/api/v10/channels/123456789/messages",
+      "headers": {
+        "Authorization": "{{keychain:ghostskill.discord-send-message:authorization}}",
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "content": "{{content}}"
+      },
+      "expectedStatus": 200
+    }
+  ],
+  "domFallbacks": []
+}

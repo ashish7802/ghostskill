@@ -1,0 +1,51 @@
+{
+  "name": "stripe-create-payment-link",
+  "version": "1.0.0",
+  "description": "Create a Stripe Payment Link deterministically with HITL approval",
+  "targetDomain": "api.stripe.com",
+  "category": "payments",
+  "author": "ashish7802",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "price_id": {
+        "type": "string",
+        "description": "Stripe Price ID"
+      },
+      "quantity": {
+        "type": "number",
+        "description": "Line item quantity"
+      }
+    },
+    "required": [
+      "price_id",
+      "quantity"
+    ],
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "number"
+      },
+      "data": {
+        "type": "object"
+      }
+    },
+    "required": [
+      "status",
+      "data"
+    ]
+  },
+  "endpoints": [
+    {
+      "method": "POST",
+      "url": "https://api.stripe.com/v{{quantity}}/payment_links",
+      "path": "/vparam/payment_links"
+    }
+  ],
+  "authNamespace": "ghostskill.stripe-create-payment-link",
+  "createdAt": "2026-12-01T02:03:11.080Z",
+  "updatedAt": "2026-12-01T02:03:11.080Z"
+}

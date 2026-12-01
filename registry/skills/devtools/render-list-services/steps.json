@@ -1,0 +1,14 @@
+{
+  "steps": [
+    {
+      "id": "req-1",
+      "method": "GET",
+      "url": "https://api.render.com/v1/services?limit={{limit}}",
+      "headers": {
+        "Authorization": "{{keychain:ghostskill.render-list-services:authorization}}"
+      },
+      "expectedStatus": 200
+    }
+  ],
+  "domFallbacks": []
+}

@@ -1,0 +1,46 @@
+{
+  "name": "render-list-services",
+  "version": "1.0.0",
+  "description": "List Render cloud services and their deployment status",
+  "targetDomain": "api.render.com",
+  "category": "devtools",
+  "author": "ashish7802",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "limit": {
+        "type": "number",
+        "description": "Max services to return"
+      }
+    },
+    "required": [
+      "limit"
+    ],
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "number"
+      },
+      "data": {
+        "type": "object"
+      }
+    },
+    "required": [
+      "status",
+      "data"
+    ]
+  },
+  "endpoints": [
+    {
+      "method": "GET",
+      "url": "https://api.render.com/v1/services?limit={{limit}}",
+      "path": "/v1/services"
+    }
+  ],
+  "authNamespace": "ghostskill.render-list-services",
+  "createdAt": "2026-12-01T02:03:11.160Z",
+  "updatedAt": "2026-12-01T02:03:11.160Z"
+}

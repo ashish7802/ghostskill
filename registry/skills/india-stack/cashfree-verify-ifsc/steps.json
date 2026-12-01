@@ -1,0 +1,14 @@
+{
+  "steps": [
+    {
+      "id": "req-1",
+      "method": "GET",
+      "url": "https://api.cashfree.com/verification/ifsc?ifsc={{ifsc}}",
+      "headers": {
+        "Authorization": "{{keychain:ghostskill.cashfree-verify-ifsc:authorization}}"
+      },
+      "expectedStatus": 200
+    }
+  ],
+  "domFallbacks": []
+}

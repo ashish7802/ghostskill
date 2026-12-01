@@ -1,0 +1,51 @@
+{
+  "name": "asana-create-task",
+  "version": "1.0.0",
+  "description": "Create a new task in an Asana project deterministically",
+  "targetDomain": "app.asana.com",
+  "category": "productivity",
+  "author": "ashish7802",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "task_name": {
+        "type": "string",
+        "description": "Task title"
+      },
+      "project_id": {
+        "type": "string",
+        "description": "Asana project GID"
+      }
+    },
+    "required": [
+      "task_name",
+      "project_id"
+    ],
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "number"
+      },
+      "data": {
+        "type": "object"
+      }
+    },
+    "required": [
+      "status",
+      "data"
+    ]
+  },
+  "endpoints": [
+    {
+      "method": "POST",
+      "url": "https://app.asana.com/api/1.0/tasks",
+      "path": "/api/1.0/tasks"
+    }
+  ],
+  "authNamespace": "ghostskill.asana-create-task",
+  "createdAt": "2026-12-01T02:03:11.174Z",
+  "updatedAt": "2026-12-01T02:03:11.174Z"
+}
